@@ -16,10 +16,14 @@ homepage:
   impactMetrics:
     - value: 20+
       label: Years in Education
+    - value: 10+
+      label: Years in Educational Leadership
     - value: "38"
       label: Teacher Development Workshops
-    - value: 100+
-      label: Staff & Educators Managed
+    - value: ~3,000
+      label: Teacher Participations
+    - value: 120–150
+      label: Staff & Educators Managed at AMA
     - value: 2,000+
-      label: Learners Served
+      label: Learners at AMA
   identity: Educator · Founder · Educational Leader · Aspiring Researcher
