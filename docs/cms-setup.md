@@ -6,15 +6,15 @@ CMS: Decap CMS `3.17.0` (pinned CDN script in `public/admin/index.html`) with th
 
 | Item | Value |
 | --- | --- |
-| GitHub repository | `AmyPhD123/amy-nguyen-portfolio` |
+| GitHub repository | `amynguyen1983/amy-nguyen-portfolio` |
 | Branch | `main` |
 | Config path (repo) | `public/admin/config.yml` (copied to `admin/config.yml` in the build; confirm this matches the path recorded in Turbo) |
 | Turbo Site ID | `4fffef36-acbc-4c86-9d74-d5cc75eeb3fd` (in `public/admin/config.yml` → `backend.turbo_site_id`) |
-| Production site URL | `https://amyphd123.github.io/amy-nguyen-portfolio/` |
-| Production admin URL | `https://amyphd123.github.io/amy-nguyen-portfolio/admin/` |
+| Production site URL | `https://amynguyen1983.github.io/amy-nguyen-portfolio/` |
+| Production admin URL | `https://amynguyen1983.github.io/amy-nguyen-portfolio/admin/` |
 | Local admin URL | `http://localhost:4321/admin/` |
 
-The Turbo site row must use repo `AmyPhD123/amy-nguyen-portfolio`, branch `main`, and config path `public/admin/config.yml`. The `repo` value is not set in `config.yml`; the `turbo-github` backend ignores it.
+The Turbo site row must use repo `amynguyen1983/amy-nguyen-portfolio`, branch `main`, and config path `public/admin/config.yml`. The `repo` value is not set in `config.yml`; the `turbo-github` backend ignores it.
 
 Register the production admin URL (and the local admin URL if needed) as an Admin interface URL in the Turbo site Overview tab.
 
@@ -27,7 +27,7 @@ If `turbo_site_id` is ever set back to a placeholder, `admin/index.html` shows a
 3. Save. The workflow file `.github/workflows/deploy.yml` must be on `main` for the first deployment.
 4. Push `main` or run the **Deploy to GitHub Pages** workflow with `workflow_dispatch`.
 5. Open the **Actions** tab and wait for the run to finish.
-6. Check the **github-pages** environment URL and open `https://amyphd123.github.io/amy-nguyen-portfolio/`.
+6. Check the **github-pages** environment URL and open `https://amynguyen1983.github.io/amy-nguyen-portfolio/`.
 
 The workflow uses only official GitHub Actions, Node.js 24, `npm ci`, `npm run build`, and uploads `dist/`. It needs no external secrets.
 
