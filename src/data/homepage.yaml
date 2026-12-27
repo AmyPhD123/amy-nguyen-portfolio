@@ -1,13 +1,25 @@
 homepage:
-  eyebrow: Education · Leadership · Research
+  portraitImage: /images/uploads/amy-nguyen-portrait.jpg
   heading: Amy Nguyen
   subheading: Thi Tra My Nguyen
-  identity: Educator · Founder · Educational Leader · Aspiring Researcher
-  tagline: Education. Leadership. Research. Impact.
-  intro: ""
-  portraitImage: null
-  portraitAlt: null
-  impactMetrics: []
+  eyebrow: Education · Leadership · Research
+  intro: With over two decades of experience in education, teacher professional
+    development, and institutional leadership, I bring a practice-informed
+    perspective to academic research. My research interests focus on
+    institutional governance, organizational capacity, and the responsible
+    integration of artificial intelligence in higher education.
+  portraitAlt: Professional portrait of Amy Nguyen
   primaryCta:
     label: Explore Research
     path: /research/interests/
+  tagline: Education. Leadership. Research. Impact.
+  impactMetrics:
+    - value: 20+
+      label: Years in Education
+    - value: "38"
+      label: Teacher Development Workshops
+    - value: 100+
+      label: Staff & Educators Managed
+    - value: 2,000+
+      label: Learners Served
+  identity: Educator · Founder · Educational Leader · Aspiring Researcher
