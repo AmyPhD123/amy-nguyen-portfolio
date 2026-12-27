@@ -2,14 +2,12 @@
 # Backend: Decap Turbo Free, turbo-github backend.
 # Docs: https://decapcms.org/docs/turbo-connecting-a-site/
 #
-# SETUP PLACEHOLDERS (not finalized yet — see docs/cms-setup.md):
-#   1. turbo_site_id below: replace REPLACE_WITH_TURBO_SITE_ID with the UUID
-#      shown on the Turbo site Overview tab.
-#   2. Register this admin page URL as an Admin interface URL in Turbo.
-#      Example production URL: https://<owner>.github.io/<repo>/admin/
-#      Example local URL:      http://localhost:4321/admin/
-#   3. Create the Turbo site with:
-#        Repo:        <owner>/<repo>       (set in Turbo, not in this file)
+# TURBO SITE (see docs/cms-setup.md):
+#   1. turbo_site_id below: Decap Turbo site ID.
+#   2. Admin interface URL in Turbo: https://amyphd123.github.io/amy-nguyen-portfolio/admin/
+#      Local URL: http://localhost:4321/admin/
+#   3. Turbo site row:
+#        Repo:        AmyPhD123/amy-nguyen-portfolio (set in Turbo, not in this file)
 #        Branch:      main
 #        Config path: public/admin/config.yml  (copied to admin/config.yml in the build)
 #   `repo` is intentionally omitted: the turbo-github backend ignores it.
@@ -28,7 +26,7 @@
 
 backend:
   name: turbo-github
-  turbo_site_id: REPLACE_WITH_TURBO_SITE_ID
+  turbo_site_id: 4fffef36-acbc-4c86-9d74-d5cc75eeb3fd
   branch: main
 
 # Editorial workflow (pull requests / branches) for the Turbo backend.
