@@ -1,0 +1,408 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import EditorialChapter from '../../components/EditorialChapter.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getOptionalDocument,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import {
+  sortLeadershipDesc,
+  formatLeadershipPeriod,
+} from '../../lib/academic';
+
+const entries = sortLeadershipDesc(await getPublishedEntries('leadershipImpact'));
+const featured = entries.filter((entry) => entry.data.featured);
+const others = entries.filter((entry) => !entry.data.featured);
+const metrics = entries.flatMap((entry) => entry.data.metrics);
+const gallery = entries.flatMap((entry) => entry.data.gallery);
+const milestones = entries.filter((entry) => Boolean(entry.data.startDate));
+
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title="Leadership & Impact"
+  noindex={!availability.leadershipImpact}
+  description="Leadership activities, organizational contributions, verified impact metrics, and professional milestones."
+>
+  <!-- LEADERSHIP-S01 — Introduction -->
+  <PageIntro
+    id="leadership-s01"
+    dataSection="leadership-s01"
+    eyebrow="Leadership & Impact"
+    title="Leadership & Impact"
+    description="Featured leadership activities, organizational contributions, verified impact metrics, documentary photography, and professional milestones."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'Leadership & Impact' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- LEADERSHIP-S02 — Featured Leadership Activities -->
+  {
+    featured.length > 0 && (
+      <Section
+        id="leadership-s02"
+        dataSection="leadership-s02"
+        surface="white"
+        bordered
+        label="Featured Leadership Activities"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Featured Activities" title="Leadership in Practice" as="h2" />
+
+          <div
+            class:list={[
+              'grid grid-cols-1 gap-6',
+              featured.length > 1 ? 'lg:grid-cols-2' : 'max-w-[860px]',
+            ]}
+          >
+            {featured.map((entry) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              const period = formatLeadershipPeriod(entry.data);
+              return (
+                <article
+                  class="flex flex-col gap-4 border border-line bg-ivory-light p-6 lg:p-8"
+                  data-motion="leadership-feature"
+                >
+                  {entry.data.image && (
+                    <AspectImage
+                      src={entry.data.image}
+                      alt={entry.data.imageAlt ?? entry.data.title}
+                      ratio="16/9"
+                    />
+                  )}
+
+                  <span class="type-eyebrow text-gold-dark">
+                    {entry.data.category ?? 'Featured Leadership'}
+                  </span>
+                  <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                  {(entry.data.role || entry.data.organization) && (
+                    <p class="type-body text-secondary">
+                      {entry.data.role}
+                      {entry.data.role && entry.data.organization && (
+                        <span class="text-gold-dark" aria-hidden="true"> · </span>
+                      )}
+                      {entry.data.organization}
+                    </p>
+                  )}
+
+                  {entry.data.description && (
+                    <p class="type-body text-pretty text-charcoal">
+                      {entry.data.description}
+                    </p>
+                  )}
+
+                  {entry.data.highlights.length > 0 && (
+                    <ul class="flex flex-col gap-2 border-t border-line pt-4">
+                      {entry.data.highlights.map((highlight) => (
+                        <li class="flex gap-2.5 type-small text-charcoal">
+                          <span
+                            class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                            aria-hidden="true"
+                          ></span>
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {(period || entry.data.location) && (
+                    <p class="type-small text-secondary tabular-nums">
+                      {period}
+                      {period && entry.data.location && (
+                        <span aria-hidden="true"> · </span>
+                      )}
+                      {entry.data.location}
+                    </p>
+                  )}
+
+                  {doc && (
+                    <div>
+                      <a href={doc} class={linkActionClass}>
+                        <Icon name="file-down" class="h-4 w-4" />
+                        <span>View Document</span>
+                      </a>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- LEADERSHIP-S03 — Organizational Contributions -->
+  {
+    others.length > 0 && (
+      <Section
+        id="leadership-s03"
+        dataSection="leadership-s03"
+        surface={featured.length > 0 ? 'ivory' : 'white'}
+        bordered
+        label="Organizational Contributions"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Organizational Contributions"
+            title="Contributions & Stewardship"
+            as="h2"
+          />
+
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {others.map((entry) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              const period = formatLeadershipPeriod(entry.data);
+              return (
+                <article
+                  class="grid grid-cols-1 gap-4 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-motion="leadership-contribution"
+                >
+                  <div class="flex flex-col gap-2 lg:col-span-4">
+                    {entry.data.category && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                    )}
+                    {period && (
+                      <span class="type-small text-secondary tabular-nums">{period}</span>
+                    )}
+                    {entry.data.location && (
+                      <span class="type-small text-secondary">{entry.data.location}</span>
+                    )}
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-3 lg:col-span-8">
+                    <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                    {(entry.data.role || entry.data.organization) && (
+                      <p class="type-small text-secondary">
+                        {entry.data.role}
+                        {entry.data.role && entry.data.organization && (
+                          <span class="text-gold-dark" aria-hidden="true"> · </span>
+                        )}
+                        {entry.data.organization}
+                      </p>
+                    )}
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">
+                        {entry.data.description}
+                      </p>
+                    )}
+                    {entry.data.highlights.length > 0 && (
+                      <ul class="flex flex-col gap-1.5">
+                        {entry.data.highlights.map((highlight) => (
+                          <li class="flex gap-2.5 type-small text-charcoal">
+                            <span
+                              class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                              aria-hidden="true"
+                            ></span>
+                            <span>{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {doc && (
+                      <div>
+                        <a href={doc} class={linkActionClass}>
+                          <Icon name="file-down" class="h-4 w-4" />
+                          <span>View Document</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- LEADERSHIP-S04 — Verified Impact Metrics (Deep Navy) -->
+  {
+    metrics.length > 0 && (
+      <Section
+        id="leadership-s04"
+        dataSection="leadership-s04"
+        surface="navy"
+        spacing="compact"
+        label="Verified Impact Metrics"
+        class="border-y border-navy-dark"
+      >
+        <div class="flex flex-col gap-8">
+          <div class="flex flex-col gap-2">
+            <span class="type-eyebrow text-gold-light">Verified Impact</span>
+            <h2 class="type-h2 text-white text-balance">Impact Metrics</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-6">
+            {metrics.map((metric, index) => (
+              <div
+                class:list={[
+                  'flex flex-col gap-2',
+                  index % 2 === 1 && 'border-l border-navy-light pl-4 lg:pl-6',
+                  index > 0 && 'lg:border-l lg:border-navy-light lg:pl-6',
+                ]}
+                data-motion="impact-metric"
+              >
+                <span class="type-h1 text-gold-light tabular-nums">{metric.value}</span>
+                <span class="type-body text-white">{metric.label}</span>
+                {metric.note && <span class="type-small text-ivory-dark">{metric.note}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- LEADERSHIP-S05 — Documentary Photography (optional) -->
+  {
+    gallery.length > 0 && (
+      <Section
+        id="leadership-s05"
+        dataSection="leadership-s05"
+        surface="ivory"
+        bordered
+        label="Documentary Photography"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Documentary Record"
+            title="Documentary Photography"
+            as="h2"
+          />
+
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {gallery.map((photo) => (
+              <figure
+                class="flex flex-col gap-3 border border-line bg-white p-4"
+                data-motion="leadership-photo"
+              >
+                <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                {photo.caption && (
+                  <figcaption class="type-small text-secondary border-t border-line pt-3">
+                    {photo.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- LEADERSHIP-S06 — Professional Milestones -->
+  {
+    milestones.length > 0 && (
+      <Section
+        id="leadership-s06"
+        dataSection="leadership-s06"
+        surface="white"
+        bordered
+        label="Professional Milestones"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Professional Milestones"
+            title="Milestones & Timeline"
+            as="h2"
+          />
+
+          <ol
+            class="relative ml-1 flex flex-col gap-8 border-l border-gold/50 pl-7 lg:ml-2 lg:pl-9"
+            data-motion="timeline"
+          >
+            {milestones.map((entry) => (
+              <li class="relative flex flex-col gap-2" data-motion="timeline-item">
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    'absolute top-2 -left-[34px] h-2.5 w-2.5 border lg:-left-[42px]',
+                    entry.data.featured
+                      ? 'border-gold-dark bg-gold'
+                      : 'border-navy bg-navy-light',
+                  ]}
+                ></span>
+                <span class="type-small text-secondary tabular-nums">
+                  {formatLeadershipPeriod(entry.data)}
+                </span>
+                <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                {(entry.data.role || entry.data.organization) && (
+                  <p class="type-small text-charcoal">
+                    {entry.data.role}
+                    {entry.data.role && entry.data.organization && (
+                      <span class="text-gold-dark" aria-hidden="true"> · </span>
+                    )}
+                    {entry.data.organization}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Empty state when no leadership entries exist -->
+  {
+    entries.length === 0 && (
+      <Section
+        id="leadership-empty"
+        dataSection="leadership-empty"
+        surface="white"
+        bordered
+        label="Leadership entries"
+      >
+        <EmptyState
+          title="No leadership entries published yet"
+          description="Leadership activities, contributions, verified metrics, and milestones will appear here once they are published."
+        />
+      </Section>
+    )
+  }
+
+  <!-- LEADERSHIP-S07 — Related Academic Resources -->
+  <RelatedResources
+    id="leadership-s07"
+    dataSection="leadership-s07"
+    exclude={['/experience/leadership/']}
+    surface="ivory"
+  />
+
+  <!-- LEADERSHIP-S08 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="leadership-s08"
+        dataSection="leadership-s08"
+        surface="white"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

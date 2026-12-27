@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Icon from '../components/Icon.astro';
+import EmptyState from '../components/EmptyState.astro';
+import RelatedResources from '../components/RelatedResources.astro';
+import {
+  getCvSettings,
+  getCvDocumentLink,
+  getProfile,
+  getSiteSettings,
+  publicFileSizeLabel,
+} from '../lib/content';
+import { formatLongDate } from '../lib/academic';
+
+const profile = await getProfile();
+const settings = await getSiteSettings();
+const cvSettings = await getCvSettings();
+const cvDoc = await getCvDocumentLink();
+
+const displayName = profile?.name ?? 'Amy Nguyen';
+const academicName = profile?.academicName ?? settings?.academicName ?? 'Thi Tra My Nguyen';
+const identity =
+  settings?.identity ??
+  (profile?.roles?.length ? profile.roles.join(' · ') : 'Educator · Founder · Educational Leader · Aspiring Researcher');
+
+const fileName = cvDoc && cvSettings?.pdfPath ? cvSettings.pdfPath.split('/').pop() ?? 'CV.pdf' : '';
+const updatedLabel = cvDoc?.updatedDate ? formatLongDate(cvDoc.updatedDate) : '';
+const fileSize = publicFileSizeLabel(cvSettings?.pdfPath);
+const documentTitle = cvDoc?.documentTitle ?? 'Academic CV';
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title="Academic CV"
+  description="Academic Curriculum Vitae of Amy Nguyen (Thi Tra My Nguyen)."
+  noindex={!cvDoc}
+>
+  <!-- CV-S01 — Page Introduction -->
+  <PageIntro
+    id="cv-s01"
+    dataSection="cv-s01"
+    eyebrow="Curriculum Vitae"
+    title="Academic CV"
+    breadcrumbs={[{ label: 'Home', path: '/' }, { label: 'CV' }]}
+    surface="ivory"
+  >
+    <div class="flex flex-col gap-1">
+      <p class="type-h4 text-navy">
+        {displayName}
+        <span class="font-body text-body-lg text-navy-light"> · {academicName}</span>
+      </p>
+      <p class="type-body text-secondary">{identity}</p>
+    </div>
+  </PageIntro>
+
+  {
+    cvDoc ? (
+      <>
+        {/* CV-S02 — Official CV Document Access */}
+        <Section
+          id="cv-s02"
+          dataSection="cv-s02"
+          surface="white"
+          bordered
+          label="Curriculum Vitae Document Access"
+        >
+          <div class="grid grid-cols-1 items-center gap-6 border border-line bg-ivory p-6 lg:grid-cols-12 lg:p-8">
+            <div class="flex flex-col gap-2 lg:col-span-7">
+              <span class="type-eyebrow text-navy-light">Official Document</span>
+              <h2 class="type-h3 text-navy text-balance">
+                {documentTitle} — {displayName} ({academicName})
+              </h2>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+                {updatedLabel && (
+                  <>
+                    <span class="type-small text-secondary">Last Updated: {updatedLabel}</span>
+                    <span class="text-gold" aria-hidden="true">·</span>
+                  </>
+                )}
+                <span class="type-small text-secondary">Format: PDF Document</span>
+                {fileSize && (
+                  <>
+                    <span class="text-gold" aria-hidden="true">·</span>
+                    <span class="type-small text-secondary">File Size: {fileSize}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
+              <ButtonLink
+                href={cvSettings?.pdfPath ?? cvDoc.href}
+                variant="primary"
+                icon="file-down"
+                iconPosition="left"
+                download
+              >
+                Download CV (PDF)
+              </ButtonLink>
+              <ButtonLink
+                href={cvSettings?.pdfPath ?? cvDoc.href}
+                variant="secondary"
+                icon="eye"
+                iconPosition="left"
+              >
+                View CV
+              </ButtonLink>
+            </div>
+          </div>
+        </Section>
+
+        {/* CV-S03 — Embedded CV Reader */}
+        <Section
+          id="cv-s03"
+          dataSection="cv-s03"
+          surface="ivory"
+          bordered
+          label="Curriculum Vitae Preview"
+        >
+          <div class="flex flex-col gap-8">
+            <SectionHeading eyebrow="Document Preview" title="Embedded CV Reader" as="h2" />
+
+            <div class="flex flex-col gap-4 border border-line bg-white p-4 lg:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                <div class="flex items-center gap-2">
+                  <Icon name="file-text" class="h-4 w-4 text-gold-dark" />
+                  <span class="type-small text-navy">{fileName}</span>
+                </div>
+                <span class="type-eyebrow text-secondary">PDF Viewer</span>
+              </div>
+
+              <iframe
+                src={cvDoc.href}
+                title={`${documentTitle} PDF preview`}
+                class="h-[70vh] min-h-[480px] w-full border border-line bg-ivory-light"
+                loading="lazy"
+              ></iframe>
+
+              <div class="flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="type-small text-secondary">
+                  If your browser or device cannot display embedded PDF files, open the document
+                  directly with this fallback link.
+                </p>
+                <a
+                  href={cvDoc.href}
+                  class={linkActionClass}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Open Academic CV PDF</span>
+                  <Icon name="external-link" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </Section>
+      </>
+    ) : (
+      /* CV-S02 — Document not published yet */
+      <Section
+        id="cv-s02"
+        dataSection="cv-s02"
+        surface="white"
+        bordered
+        label="Curriculum Vitae Document Access"
+      >
+        <EmptyState
+          title="Academic CV document is not published yet"
+          description="Download, view, and preview controls appear here only after the approved CV PDF is published."
+        />
+      </Section>
+    )
+  }
+
+  <!-- CV-S04 — Related Academic Resources -->
+  <RelatedResources
+    id="cv-s04"
+    dataSection="cv-s04"
+    surface={cvDoc ? 'white' : 'ivory'}
+  />
+</BaseLayout>

@@ -1,0 +1,124 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import AspectImage from './AspectImage.astro';
+import Icon from './Icon.astro';
+import EmptyState from './EmptyState.astro';
+import { sortVideosDesc } from '../lib/content';
+import { formatLongDate } from '../lib/academic';
+
+interface Props {
+  entries: CollectionEntry<'videos'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  surface?: 'ivory' | 'white';
+  columns?: 1 | 2;
+  showHeading?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+const {
+  entries,
+  id,
+  dataSection,
+  eyebrow = 'Recorded Talks',
+  title = 'Featured Videos',
+  surface = 'white',
+  columns = 2,
+  showHeading = true,
+  emptyTitle = 'No videos published yet',
+  emptyDescription = 'Recorded talks and lectures will appear here once verified external video links are published.',
+} = Astro.props;
+
+const sorted = sortVideosDesc(entries);
+const total = sorted.length;
+const videoDate = (entry: CollectionEntry<'videos'>): Date | undefined =>
+  entry.data.eventDate ?? entry.data.date;
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-8">
+    {
+      showHeading && (
+        <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+          <span slot="action" class="type-small text-secondary tabular-nums">
+            {total} {total === 1 ? 'Video' : 'Videos'}
+          </span>
+        </SectionHeading>
+      )
+    }
+
+    {
+      total === 0 ? (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      ) : (
+        <div
+          class:list={[
+            'grid grid-cols-1 gap-x-6 gap-y-10',
+            columns === 2 ? 'md:grid-cols-2' : 'max-w-[860px]',
+          ]}
+        >
+          {sorted.map((entry) => {
+            const dateLabel = formatLongDate(videoDate(entry));
+            return (
+              <article class="flex flex-col gap-4" data-motion="video-item">
+                {entry.data.thumbnail ? (
+                  <figure class="border border-line bg-ivory-dark p-2">
+                    <AspectImage
+                      src={entry.data.thumbnail}
+                      alt={entry.data.imageAlt ?? entry.data.title}
+                      ratio="16/9"
+                    />
+                  </figure>
+                ) : (
+                  <div
+                    class="flex items-center justify-center border border-line bg-ivory-dark"
+                    style="aspect-ratio: 16 / 9;"
+                    aria-hidden="true"
+                  >
+                    <span class="inline-flex h-12 w-12 items-center justify-center border border-navy bg-white">
+                      <Icon name="play" class="h-5 w-5 text-navy" />
+                    </span>
+                  </div>
+                )}
+
+                <div class="flex flex-col gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    {entry.data.category && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                    )}
+                    {dateLabel && (
+                      <span class="type-small text-secondary tabular-nums">{dateLabel}</span>
+                    )}
+                  </div>
+
+                  <h3 class="type-h4 text-navy text-balance">{entry.data.title}</h3>
+
+                  {entry.data.description && (
+                    <p class="type-small text-pretty text-charcoal">{entry.data.description}</p>
+                  )}
+
+                  <div class="pt-1">
+                    <a
+                      href={entry.data.videoUrl}
+                      class="type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>Watch External Recording</span>
+                      <Icon name="external-link" class="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
+  </div>
+</Section>

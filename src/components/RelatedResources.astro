@@ -1,0 +1,142 @@
+---
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { getContentAvailability, getCvDocumentLink } from '../lib/content';
+import { isRouteAvailable, resolveHref } from '../lib/navigation';
+
+interface Props {
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  exclude?: string[];
+  surface?: 'ivory' | 'white' | 'ivory-dark';
+}
+
+const {
+  id,
+  dataSection,
+  eyebrow = 'Connected Sections',
+  title = 'Related Academic Resources',
+  exclude = [],
+  surface = 'ivory',
+} = Astro.props;
+
+const availability = await getContentAvailability();
+const cv = await getCvDocumentLink();
+
+interface ResourceCard {
+  key: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  path?: string;
+  href?: string;
+}
+
+const candidates: ResourceCard[] = [
+  {
+    key: 'about',
+    eyebrow: 'Biography',
+    title: 'About Me',
+    description: 'Read the personal narrative, professional journey, and guiding philosophy.',
+    path: '/about/',
+  },
+  {
+    key: 'education',
+    eyebrow: 'Academic Background',
+    title: 'Education',
+    description: 'Review degrees, study periods, academic status, and thesis records.',
+    path: '/education/',
+  },
+  {
+    key: 'interests',
+    eyebrow: 'Scholarly Direction',
+    title: 'Research Interests',
+    description: 'Explore research themes, inquiry directions, and keywords.',
+    path: '/research/interests/',
+  },
+  {
+    key: 'writing',
+    eyebrow: 'Academic Portfolio',
+    title: 'Research & Writing',
+    description: 'Browse theses, course papers, reflections, and scholarly writing.',
+    path: '/research/writing/',
+  },
+  {
+    key: 'publications',
+    eyebrow: 'Authored Works',
+    title: 'Books & Publications',
+    description: 'Browse books, edited volumes, chapters, and publication records.',
+    path: '/research/publications/',
+  },
+  {
+    key: 'experience',
+    eyebrow: 'Practice & Stewardship',
+    title: 'Professional Experience',
+    description: 'Review roles, responsibilities, contributions, and achievements.',
+    path: '/experience/',
+  },
+  {
+    key: 'leadership',
+    eyebrow: 'Leadership',
+    title: 'Leadership & Impact',
+    description: 'Review featured leadership activities, contributions, and verified metrics.',
+    path: '/experience/leadership/',
+  },
+  {
+    key: 'honors',
+    eyebrow: 'Recognition',
+    title: 'Honors & Recognition',
+    description: 'Review awards, issuing organizations, and supporting records.',
+    path: '/experience/honors/',
+  },
+];
+
+const cards: ResourceCard[] = candidates
+  .filter((card) => card.path && !exclude.includes(card.path) && isRouteAvailable(card.path, availability))
+  .map((card) => ({ ...card, href: resolveHref(card.path as string) }));
+
+if (cv) {
+  cards.push({
+    key: 'cv',
+    eyebrow: 'Curriculum Vitae',
+    title: 'Academic CV',
+    description: 'View and download the full academic Curriculum Vitae document.',
+    href: cv.href,
+  });
+}
+---
+
+{
+  cards.length > 0 && (
+    <Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+      <div class="flex flex-col gap-10">
+        <SectionHeading eyebrow={eyebrow} title={title} as="h2" />
+
+        <div class="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+          {cards.map((card) => (
+            <article
+              class="flex flex-col items-start gap-2 border-t border-gold pt-5"
+              data-motion="resource-card"
+            >
+              <span class="type-eyebrow text-navy-light">{card.eyebrow}</span>
+              <h3 class="type-h4 text-navy">{card.title}</h3>
+              <p class="type-small text-pretty text-charcoal">{card.description}</p>
+              {card.href && (
+                <a
+                  href={card.href}
+                  class="type-nav mt-auto inline-flex min-h-11 items-center gap-1.5 pt-1 text-navy transition-colors duration-150 ease-out hover:text-gold-dark"
+                >
+                  <span>Explore</span>
+                  <Icon name="arrow-right" class="h-4 w-4" />
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </Section>
+  )
+}

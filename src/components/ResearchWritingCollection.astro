@@ -1,0 +1,354 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import StatusBadge from './StatusBadge.astro';
+import Icon from './Icon.astro';
+import EmptyState from './EmptyState.astro';
+import { getOptionalDocument } from '../lib/content';
+import {
+  contentTypeLabel,
+  scholarlyStatusLabel,
+  scholarlyStatusTone,
+  doiHref,
+  sortResearchWritingDesc,
+} from '../lib/academic';
+
+interface Props {
+  entries: CollectionEntry<'researchWriting'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  surface?: 'ivory' | 'white';
+}
+
+const {
+  entries,
+  id,
+  dataSection,
+  eyebrow = 'Scholarly Archive',
+  title = 'Academic Work Collection',
+  surface = 'white',
+} = Astro.props;
+
+const sorted = sortResearchWritingDesc(entries);
+const total = sorted.length;
+
+const typeOptions = [...new Set(sorted.map((entry) => entry.data.contentType))].sort((a, b) =>
+  (contentTypeLabel[a] ?? a).localeCompare(contentTypeLabel[b] ?? b),
+);
+
+const yearOptions = [
+  ...new Set(
+    sorted
+      .map((entry) => entry.data.year)
+      .filter((year): year is number => typeof year === 'number'),
+  ),
+].sort((a, b) => b - a);
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+
+const controlClass =
+  'type-small min-h-11 w-full border border-line bg-white px-3 py-2 text-navy focus-visible:outline-2';
+
+function searchText(entry: CollectionEntry<'researchWriting'>): string {
+  return [
+    entry.data.title,
+    entry.data.author,
+    entry.data.abstract,
+    entry.data.year ? String(entry.data.year) : '',
+    contentTypeLabel[entry.data.contentType] ?? entry.data.contentType,
+    scholarlyStatusLabel[entry.data.scholarlyStatus] ?? entry.data.scholarlyStatus,
+    ...entry.data.keywords,
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-8" data-work-collection>
+    <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+      <span slot="action" class="type-small text-secondary tabular-nums" data-result-count aria-live="polite">
+        Showing {total} of {total} {total === 1 ? 'entry' : 'entries'}
+      </span>
+    </SectionHeading>
+
+    {
+      total === 0 ? (
+        <EmptyState
+          title="No academic work published yet"
+          description="Published theses, course papers, and scholarly writing will appear here once they are ready."
+        />
+      ) : (
+        <>
+          <form
+            class="grid grid-cols-1 gap-4 border-y border-line py-5 md:grid-cols-2 lg:grid-cols-12 lg:items-end lg:gap-5"
+            data-work-filters
+            role="search"
+            aria-label="Search and filter academic work"
+          >
+            <div class="flex flex-col gap-1.5 lg:col-span-4">
+              <label for="work-search" class="type-eyebrow text-secondary">Search Archive</label>
+              <input
+                id="work-search"
+                name="search"
+                type="search"
+                placeholder="Search title, author, keyword"
+                class={controlClass}
+                data-filter-search
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-3">
+              <label for="work-type" class="type-eyebrow text-secondary">Content Type</label>
+              <select id="work-type" name="type" class={controlClass} data-filter-type>
+                <option value="all">All Content Types</option>
+                {typeOptions.map((type) => (
+                  <option value={type}>{contentTypeLabel[type] ?? type}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-2">
+              <label for="work-year" class="type-eyebrow text-secondary">Year</label>
+              <select id="work-year" name="year" class={controlClass} data-filter-year>
+                <option value="all">All Years</option>
+                {yearOptions.map((year) => (
+                  <option value={String(year)}>{year}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-2">
+              <label for="work-sort" class="type-eyebrow text-secondary">Sort By</label>
+              <select id="work-sort" name="sort" class={controlClass} data-filter-sort>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-1">
+              <button
+                type="button"
+                class="type-button inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-transparent px-3 py-2 text-navy transition-colors duration-150 ease-out hover:bg-navy hover:text-white lg:w-auto"
+                data-filter-reset
+              >
+                Reset
+              </button>
+            </div>
+          </form>
+
+          <div
+            class="flex flex-col divide-y divide-line border-b border-line"
+            data-work-list
+          >
+            {sorted.map((entry, index) => {
+              const pdfHref = getOptionalDocument(entry.data.pdfPath);
+              const externalHref = entry.data.externalSource ?? entry.data.externalUrl ?? null;
+              const search = searchText(entry);
+              return (
+                <article
+                  class="grid grid-cols-1 items-start gap-4 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-work-item
+                  data-type={entry.data.contentType}
+                  data-year={entry.data.year ? String(entry.data.year) : ''}
+                  data-title={entry.data.title}
+                  data-search={search}
+                  data-index={String(index)}
+                >
+                  <div class="flex flex-col gap-2 lg:col-span-3">
+                    <span class="type-eyebrow text-gold-dark">
+                      {contentTypeLabel[entry.data.contentType] ?? entry.data.contentType}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <StatusBadge
+                        label={
+                          scholarlyStatusLabel[entry.data.scholarlyStatus] ??
+                          entry.data.scholarlyStatus
+                        }
+                        tone={scholarlyStatusTone[entry.data.scholarlyStatus] ?? 'muted'}
+                      />
+                      {entry.data.year && (
+                        <span class="type-small text-secondary tabular-nums">
+                          {entry.data.year}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-2 lg:col-span-7">
+                    <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                    <p class="type-small text-secondary">{entry.data.author}</p>
+                    <p class="type-body text-pretty text-charcoal">{entry.data.abstract}</p>
+                    {entry.data.keywords.length > 0 && (
+                      <p class="type-small text-secondary">
+                        <span class="type-eyebrow text-secondary">Keywords:</span>{' '}
+                        {entry.data.keywords.join(' · ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 lg:col-span-2 lg:flex-col lg:items-end lg:gap-1">
+                    {pdfHref && (
+                      <a href={pdfHref} class={linkActionClass}>
+                        <Icon name="file-down" class="h-4 w-4" />
+                        <span>PDF</span>
+                      </a>
+                    )}
+                    {entry.data.doi && (
+                      <a
+                        href={doiHref(entry.data.doi)}
+                        class={linkActionClass}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>DOI</span>
+                        <Icon name="arrow-right" class="h-4 w-4" />
+                      </a>
+                    )}
+                    {externalHref && (
+                      <a
+                        href={externalHref}
+                        class={linkActionClass}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>Source</span>
+                        <Icon name="arrow-right" class="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div
+            class="flex flex-col items-start gap-4 border border-line bg-white p-6 lg:p-8"
+            data-empty-state
+            role="status"
+            hidden
+          >
+            <span class="type-eyebrow text-gold-dark">No Results</span>
+            <h3 class="type-h3 text-navy">No matching academic entries found</h3>
+            <p class="type-body max-w-[600px] text-charcoal">
+              Try clearing your search query or selecting a broader content type and year filter.
+            </p>
+            <button
+              type="button"
+              class="type-button inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-navy px-6 py-3 text-white transition-colors duration-150 ease-out hover:bg-navy-light"
+              data-filter-reset
+            >
+              Reset Filters
+            </button>
+          </div>
+        </>
+      )
+    }
+  </div>
+</Section>
+
+<script>
+  function initWorkCollection(): void {
+    const root = document.querySelector<HTMLElement>('[data-work-collection]');
+    if (!root) return;
+
+    const list = root.querySelector<HTMLElement>('[data-work-list]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-work-item]'));
+    if (!list || items.length === 0) return;
+
+    const form = root.querySelector<HTMLFormElement>('[data-work-filters]');
+    const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
+    const typeSelect = root.querySelector<HTMLSelectElement>('[data-filter-type]');
+    const yearSelect = root.querySelector<HTMLSelectElement>('[data-filter-year]');
+    const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
+    const count = root.querySelector<HTMLElement>('[data-result-count]');
+    const empty = root.querySelector<HTMLElement>('[data-empty-state]');
+
+    const total = items.length;
+    const original = [...items];
+    const originalIndex = new Map<HTMLElement, number>(
+      items.map((item, index) => [item, index]),
+    );
+
+    function yearValue(item: HTMLElement): number | null {
+      const raw = item.dataset.year ?? '';
+      if (!raw) return null;
+      const value = Number(raw);
+      return Number.isNaN(value) ? null : value;
+    }
+
+    function apply(): void {
+      const query = (search?.value ?? '').trim().toLowerCase();
+      const type = typeSelect?.value ?? 'all';
+      const year = yearSelect?.value ?? 'all';
+      const sort = sortSelect?.value ?? 'newest';
+
+      const sorted = [...original];
+      sorted.sort((a, b) => {
+        const indexA = originalIndex.get(a) ?? 0;
+        const indexB = originalIndex.get(b) ?? 0;
+
+        if (sort === 'title') {
+          return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+        }
+
+        const yearA = yearValue(a);
+        const yearB = yearValue(b);
+
+        if (yearA === null && yearB === null) return indexA - indexB;
+        if (yearA === null) return 1;
+        if (yearB === null) return -1;
+        if (yearA !== yearB) {
+          return sort === 'oldest' ? yearA - yearB : yearB - yearA;
+        }
+        return indexA - indexB;
+      });
+
+      for (const item of sorted) {
+        list.appendChild(item);
+      }
+
+      let visible = 0;
+      for (const item of original) {
+        const matchesQuery =
+          query.length === 0 || (item.dataset.search ?? '').includes(query);
+        const matchesType = type === 'all' || item.dataset.type === type;
+        const matchesYear = year === 'all' || item.dataset.year === year;
+        const matches = matchesQuery && matchesType && matchesYear;
+        item.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      list.hidden = visible === 0;
+      if (empty) empty.hidden = visible !== 0;
+      if (count) {
+        count.textContent = `Showing ${visible} of ${total} ${total === 1 ? 'entry' : 'entries'}`;
+      }
+    }
+
+    function reset(): void {
+      if (search) search.value = '';
+      if (typeSelect) typeSelect.value = 'all';
+      if (yearSelect) yearSelect.value = 'all';
+      if (sortSelect) sortSelect.value = 'newest';
+      apply();
+    }
+
+    form?.addEventListener('submit', (event) => event.preventDefault());
+    form?.addEventListener('input', apply);
+    form?.addEventListener('change', apply);
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-filter-reset]')
+      .forEach((button) => button.addEventListener('click', reset));
+
+    apply();
+  }
+
+  initWorkCollection();
+</script>

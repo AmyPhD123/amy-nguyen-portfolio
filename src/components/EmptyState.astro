@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  class?: string;
+}
+
+const { title, description, class: className = '' } = Astro.props;
+---
+
+<div
+  role="status"
+  class:list={[
+    'flex flex-col items-start gap-3 border border-line bg-white p-6 lg:p-8',
+    className,
+  ]}
+>
+  <span class="type-eyebrow text-gold-dark">No Published Records</span>
+  <h3 class="type-h3 text-navy">{title}</h3>
+  {description && <p class="type-body max-w-[600px] text-pretty text-charcoal">{description}</p>}
+</div>

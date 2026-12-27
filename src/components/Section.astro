@@ -1,0 +1,61 @@
+---
+import Container from './Container.astro';
+
+type Surface = 'ivory' | 'white' | 'ivory-dark' | 'navy';
+type Spacing = 'default' | 'compact' | 'none';
+
+interface Props {
+  id?: string;
+  surface?: Surface;
+  spacing?: Spacing;
+  label?: string;
+  bordered?: boolean;
+  class?: string;
+  containerClass?: string;
+  /** Semantic section hook for motion preparation (data-section, data-motion-section). */
+  dataSection?: string;
+}
+
+const {
+  id,
+  surface = 'ivory',
+  spacing = 'default',
+  label,
+  bordered = false,
+  class: className = '',
+  containerClass = '',
+  dataSection,
+} = Astro.props;
+
+// Internal design screen identifiers (for example "home-s01") must not
+// appear in public HTML. Public anchors such as "photo-albums" are kept.
+const internalScreenId = /^[a-z]+(?:-[a-z]+)*-(?:s\d+|empty)$/;
+const publicId = id && !internalScreenId.test(id) ? id : undefined;
+const publicDataSection =
+  dataSection && !internalScreenId.test(dataSection) ? dataSection : undefined;
+
+const surfaces: Record<Surface, string> = {
+  ivory: 'bg-ivory text-navy',
+  white: 'bg-white text-navy',
+  'ivory-dark': 'bg-ivory-dark text-navy',
+  navy: 'bg-navy text-white surface-dark',
+};
+
+const spacings: Record<Spacing, string> = {
+  default: 'py-[var(--section-space)]',
+  compact: 'py-12 lg:py-16',
+  none: '',
+};
+---
+
+<section
+  id={publicId}
+  aria-label={label}
+  data-section={publicDataSection}
+  data-motion-section={publicDataSection}
+  class:list={[surfaces[surface], spacings[spacing], bordered && 'border-b border-line', className]}
+>
+  <Container class={containerClass}>
+    <slot />
+  </Container>
+</section>

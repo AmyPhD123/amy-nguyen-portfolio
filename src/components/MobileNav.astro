@@ -1,0 +1,234 @@
+---
+import Icon from './Icon.astro';
+import ButtonLink from './ButtonLink.astro';
+import { site, type ResolvedNavItem } from '../lib/navigation';
+import { getCvDocumentLink } from '../lib/content';
+
+interface Props {
+  items: ResolvedNavItem[];
+}
+
+const { items } = Astro.props;
+const cv = await getCvDocumentLink();
+---
+
+<div
+  id="mobile-navigation-panel"
+  class="fixed inset-x-0 top-[var(--header-height)] bottom-0 z-40 overflow-y-auto bg-ivory lg:hidden"
+  hidden
+>
+  <div class="flex min-h-full flex-col justify-between gap-8 px-[var(--gutter)] py-8">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-2">
+        <span class="block h-px w-6 bg-gold" aria-hidden="true"></span>
+        <span class="type-eyebrow text-navy-light">Navigation</span>
+      </div>
+
+      <nav aria-label="Primary mobile navigation">
+        <ul class="flex flex-col divide-y divide-line border-y border-line">
+          {
+            items.map((item) => (
+              <li class="py-2">
+                {item.children.length > 0 ? (
+                  <div class="flex items-center justify-between gap-2">
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        aria-current={item.active ? 'page' : undefined}
+                        class="flex min-h-11 flex-1 items-center justify-between gap-3 py-1 font-display text-[22px] leading-7 text-navy transition-colors duration-150 ease-out hover:text-navy-light"
+                      >
+                        <span class="inline-flex items-center gap-3">
+                          {item.active && (
+                            <span class="block h-0.5 w-5 bg-gold" aria-hidden="true" />
+                          )}
+                          <span>{item.label}</span>
+                        </span>
+                        {item.active && (
+                          <span class="type-eyebrow text-navy-light">Current</span>
+                        )}
+                      </a>
+                    ) : (
+                      <span class="inline-flex min-h-11 flex-1 items-center gap-3 py-1 font-display text-[22px] leading-7 text-navy">
+                        {item.label}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      data-accordion-toggle
+                      aria-expanded="false"
+                      aria-controls={`mobile-submenu-${item.id}`}
+                      aria-label={`Expand ${item.label} submenu`}
+                      class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-navy-light transition-colors duration-150 ease-out hover:bg-ivory-dark"
+                    >
+                      <span data-accordion-icon="closed">
+                        <Icon name="chevron-down" class="h-5 w-5" />
+                      </span>
+                      <span data-accordion-icon="open" class="hidden">
+                        <Icon name="chevron-up" class="h-5 w-5" />
+                      </span>
+                    </button>
+                  </div>
+                ) : item.href ? (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
+                    class="flex min-h-11 items-center justify-between gap-3 py-1 font-display text-[22px] leading-7 text-navy transition-colors duration-150 ease-out hover:text-navy-light"
+                  >
+                    <span class="inline-flex items-center gap-3">
+                      {item.active && (
+                        <span class="block h-0.5 w-5 bg-gold" aria-hidden="true" />
+                      )}
+                      <span>{item.label}</span>
+                    </span>
+                    {item.active && (
+                      <span class="type-eyebrow text-navy-light">Current</span>
+                    )}
+                  </a>
+                ) : (
+                  <span class="flex min-h-11 items-center py-1 font-display text-[22px] leading-7 text-navy">
+                    {item.label}
+                  </span>
+                )}
+
+                {item.children.length > 0 && (
+                  <ul
+                    id={`mobile-submenu-${item.id}`}
+                    hidden
+                    class="mt-1 ml-1 flex flex-col border-l border-gold pb-2 pl-6"
+                  >
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          aria-current={child.active ? 'page' : undefined}
+                          class:list={[
+                            'flex min-h-11 items-center gap-2 font-body text-base transition-colors duration-150 ease-out hover:text-navy',
+                            child.active ? 'text-navy' : 'text-charcoal',
+                          ]}
+                        >
+                          <span>{child.label}</span>
+                          {child.active && (
+                            <span class="type-eyebrow text-gold-dark">Current</span>
+                          )}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-5 pt-2">
+      {
+        cv && (
+          <ButtonLink href={cv.href} variant="primary" icon="download" iconPosition="left" fullWidth>
+            Download CV
+          </ButtonLink>
+        )
+      }
+      <p class="text-center font-display text-sm italic text-navy-light">{site.tagline}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initMobileNav(): void {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-nav-toggle]');
+    const panel = document.getElementById('mobile-navigation-panel');
+    if (!toggle || !panel) return;
+
+    const menuIcon = toggle.querySelector<HTMLElement>('[data-nav-icon="menu"]');
+    const closeIcon = toggle.querySelector<HTMLElement>('[data-nav-icon="close"]');
+    const toggles = Array.from(
+      panel.querySelectorAll<HTMLButtonElement>('[data-accordion-toggle]'),
+    );
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+    function isOpen(): boolean {
+      return toggle?.getAttribute('aria-expanded') === 'true';
+    }
+
+    function setAccordion(button: HTMLButtonElement, expanded: boolean): void {
+      const id = button.getAttribute('aria-controls');
+      const submenu = id ? document.getElementById(id) : null;
+      if (!submenu) return;
+
+      button.setAttribute('aria-expanded', String(expanded));
+      submenu.hidden = !expanded;
+
+      const label = button.getAttribute('aria-label') ?? '';
+      const baseLabel = label.replace(/^(Expand|Collapse)\s+/, '');
+      button.setAttribute('aria-label', `${expanded ? 'Collapse' : 'Expand'} ${baseLabel}`);
+
+      const closedIcon = button.querySelector<HTMLElement>('[data-accordion-icon="closed"]');
+      const openIcon = button.querySelector<HTMLElement>('[data-accordion-icon="open"]');
+      closedIcon?.classList.toggle('hidden', expanded);
+      openIcon?.classList.toggle('hidden', !expanded);
+
+      button.classList.toggle('text-navy', expanded);
+      button.classList.toggle('text-navy-light', !expanded);
+    }
+
+    function closeAllAccordions(except?: HTMLButtonElement): void {
+      for (const button of toggles) {
+        if (button !== except) setAccordion(button, false);
+      }
+    }
+
+    function openMenu(): void {
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Close navigation menu');
+      menuIcon?.classList.add('hidden');
+      closeIcon?.classList.remove('hidden');
+    }
+
+    function closeMenu(restoreFocus: boolean): void {
+      panel.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation menu');
+      menuIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+      closeAllAccordions();
+      if (restoreFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (isOpen()) {
+        closeMenu(true);
+      } else {
+        openMenu();
+      }
+    });
+
+    panel.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('a')) closeMenu(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    });
+
+    desktopQuery.addEventListener('change', (event) => {
+      if (event.matches && isOpen()) closeMenu(false);
+    });
+
+    for (const button of toggles) {
+      button.addEventListener('click', () => {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        if (!expanded) closeAllAccordions(button);
+        setAccordion(button, !expanded);
+      });
+    }
+  }
+
+  initMobileNav();
+</script>

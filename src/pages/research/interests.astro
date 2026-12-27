@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import Icon from '../../components/Icon.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getOrderedPublished,
+  getOptionalDocument,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import {
+  isRouteAvailable,
+  getContactPageHref,
+  resolveHref,
+} from '../../lib/navigation';
+
+const entries = await getOrderedPublished('researchInterests');
+const availability = await getContentAvailability();
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+
+const writingHref = isRouteAvailable('/research/writing/', availability)
+  ? resolveHref('/research/writing/')
+  : null;
+const publicationsHref = isRouteAvailable('/research/publications/', availability)
+  ? resolveHref('/research/publications/')
+  : null;
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+
+function padNumber(value: number): string {
+  return String(value).padStart(2, '0');
+}
+---
+
+<BaseLayout
+  title="Research Interests"
+  noindex={!availability.researchInterests}
+  description="Research interests and scholarly direction for Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- INTERESTS-S01 — Page Introduction -->
+  <PageIntro
+    id="research-interests-s01"
+    dataSection="research-interests-s01"
+    eyebrow="Research Direction"
+    title="Research Interests"
+    description="Active research themes and inquiry directions, with descriptions, keywords, and related work."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Research' },
+      { label: 'Research Interests' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- INTERESTS-S02 — Research Themes Collection -->
+  <Section
+    id="research-interests-s02"
+    dataSection="research-interests-s02"
+    surface="white"
+    bordered
+    label="Research Themes"
+  >
+    <div class="flex flex-col gap-10">
+      <SectionHeading eyebrow="Academic Direction" title="Research Themes" as="h2" />
+
+      {
+        entries.length === 0 ? (
+          <EmptyState
+            title="No research interests published yet"
+            description="Research directions, topics, and keywords will appear here once they are published."
+          />
+        ) : (
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {entries.map((entry, index) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              return (
+                <article
+                  class="grid grid-cols-1 gap-4 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-motion="interest-item"
+                >
+                  <div class="flex flex-col gap-2 lg:col-span-3">
+                    <span class="type-h3 text-navy-light tabular-nums">
+                      {padNumber(index + 1)}
+                    </span>
+                    {entry.data.category && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                    )}
+                    {entry.data.featured && (
+                      <StatusBadge label="Primary Theme" tone="gold" class="w-fit" />
+                    )}
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-3 lg:col-span-9">
+                    <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">
+                        {entry.data.description}
+                      </p>
+                    )}
+
+                    {entry.data.tags.length > 0 && (
+                      <p class="type-small text-secondary">
+                        <span class="type-eyebrow text-secondary">Keywords:</span>{' '}
+                        {entry.data.tags.join(' · ')}
+                      </p>
+                    )}
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {writingHref && (
+                        <a href={writingHref} class={linkActionClass}>
+                          <span>Related Work: Research &amp; Writing</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                      {publicationsHref && (
+                        <a href={publicationsHref} class={linkActionClass}>
+                          <span>Books &amp; Publications</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                      {doc && (
+                        <a href={doc} class={linkActionClass}>
+                          <Icon name="file-down" class="h-4 w-4" />
+                          <span>View Document</span>
+                        </a>
+                      )}
+                      {entry.data.externalUrl && (
+                        <a
+                          href={entry.data.externalUrl}
+                          class={linkActionClass}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>External Source</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- INTERESTS-S03 — Related Academic Resources -->
+  <RelatedResources
+    id="research-interests-s03"
+    dataSection="research-interests-s03"
+    exclude={['/research/interests/']}
+    surface="ivory"
+  />
+
+  <!-- INTERESTS-S04 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="research-interests-s04"
+        dataSection="research-interests-s04"
+        surface="white"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,87 @@
+---
+import Container from './Container.astro';
+import { site, getFooterLinks, resolveHref } from '../lib/navigation';
+import { getContentAvailability, getVerifiedContactLinks } from '../lib/content';
+
+const availability = await getContentAvailability();
+const footerLinks = getFooterLinks(Astro.url.pathname, availability);
+const contactLinks = await getVerifiedContactLinks();
+const year = new Date().getFullYear();
+const homeHref = resolveHref('/');
+---
+
+<footer class="surface-dark w-full border-t border-navy-dark bg-navy py-12 text-white lg:py-16">
+  <Container class="flex flex-col gap-10">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-6">
+      <div class="flex flex-col items-start gap-3 md:col-span-5">
+        <a
+          href={homeHref}
+          class="inline-flex min-h-11 items-center gap-3"
+          aria-label="Amy Nguyen — Home"
+        >
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-gold-light font-display text-[11px] tracking-wider text-gold-light"
+            aria-hidden="true"
+          >
+            {site.monogram}
+          </span>
+          <span class="font-display text-[15px] leading-none tracking-[0.18em] text-white uppercase">
+            {site.name}
+          </span>
+        </a>
+        <p class="font-body text-base text-ivory-dark">{site.academicName}</p>
+        <p class="font-display text-sm italic text-gold-light">{site.tagline}</p>
+      </div>
+
+      {
+        footerLinks.length > 0 && (
+          <div class="flex flex-col gap-3 md:col-span-3">
+            <span class="type-eyebrow text-gold-light">Navigation</span>
+            <nav aria-label="Footer navigation">
+              <ul class="flex flex-col">
+                {footerLinks.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="inline-flex min-h-11 items-center font-body text-sm text-ivory-dark transition-colors duration-150 ease-out hover:text-white"
+                    >
+                      {item.label === 'CV' ? 'Academic CV' : item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        )
+      }
+
+      {
+        contactLinks.length > 0 && (
+          <div class="flex flex-col gap-3 md:col-span-4">
+            <span class="type-eyebrow text-gold-light">Contact &amp; Profiles</span>
+            <ul class="flex flex-col">
+              {contactLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="inline-flex min-h-11 items-center font-body text-sm text-ivory-dark transition-colors duration-150 ease-out hover:text-white"
+                    rel={link.kind === 'profile' ? 'noopener noreferrer' : undefined}
+                    target={link.kind === 'profile' ? '_blank' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-navy-light pt-6 md:flex-row md:items-center md:justify-between">
+      <p class="font-body text-sm text-ivory-dark">
+        &copy; {year} Amy Nguyen (Thi Tra My Nguyen). All rights reserved.
+      </p>
+    </div>
+  </Container>
+</footer>

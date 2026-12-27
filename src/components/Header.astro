@@ -1,0 +1,54 @@
+---
+import DesktopNav from './DesktopNav.astro';
+import MobileNav from './MobileNav.astro';
+import Icon from './Icon.astro';
+import { site, getNavigation, resolveHref } from '../lib/navigation';
+import { getContentAvailability } from '../lib/content';
+
+const currentPath = Astro.url.pathname;
+const availability = await getContentAvailability();
+const items = getNavigation(currentPath, availability);
+const homeHref = resolveHref('/');
+---
+
+<header class="sticky top-0 z-50 w-full border-b border-line bg-ivory" data-site-header>
+  <div
+    class="mx-auto flex h-[var(--header-height)] w-full max-w-[var(--container-max)] items-center justify-between gap-6 px-[var(--gutter)]"
+  >
+    <a
+      href={homeHref}
+      class="inline-flex min-h-11 items-center gap-3 rounded-none focus-visible:outline-2"
+      aria-label="Amy Nguyen — Home"
+    >
+      <span
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-gold bg-ivory-light font-display text-[11px] tracking-wider text-navy"
+        aria-hidden="true"
+      >
+        {site.monogram}
+      </span>
+      <span class="font-display text-[15px] leading-none tracking-[0.18em] text-navy uppercase">
+        {site.name}
+      </span>
+    </a>
+
+    <DesktopNav items={items} />
+
+    <button
+      type="button"
+      data-mobile-nav-toggle
+      aria-expanded="false"
+      aria-controls="mobile-navigation-panel"
+      aria-label="Open navigation menu"
+      class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-btn)] text-navy transition-colors duration-150 ease-out hover:bg-ivory-dark lg:hidden"
+    >
+      <span data-nav-icon="menu">
+        <Icon name="menu" class="h-5 w-5" />
+      </span>
+      <span data-nav-icon="close" class="hidden">
+        <Icon name="close" class="h-5 w-5" />
+      </span>
+    </button>
+  </div>
+</header>
+
+<MobileNav items={items} />

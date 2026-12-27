@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Content Manager</title>
+  </head>
+  <body>
+    <!-- Decap CMS mount point. Do not link this page from public navigation. -->
+    <div id="nc-root"></div>
+    <noscript>JavaScript is required to open the content manager.</noscript>
+
+    <script>
+      (function () {
+        var cmsVersion = '3.17.0';
+        var cmsScript = 'https://cdn.jsdelivr.net/npm/decap-cms@' + cmsVersion + '/dist/decap-cms.js';
+        var configUrl = new URL('./config.yml', window.location.href).toString();
+
+        function showSetupNotice() {
+          var box = document.createElement('div');
+          box.setAttribute('role', 'alert');
+          box.style.cssText =
+            'max-width:640px;margin:48px auto;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#1f2933;border:1px solid #d9dee5;border-radius:8px;background:#fff;';
+          box.innerHTML =
+            '<h1 style="font-size:20px;margin:0 0 12px;">Content manager is not configured yet</h1>' +
+            '<p style="margin:0 0 8px;">The CMS configuration still contains setup placeholders.</p>' +
+            '<p style="margin:0;">An administrator must complete the Decap Turbo setup and set <code>turbo_site_id</code> in <code>admin/config.yml</code> before login can work.</p>';
+          document.body.appendChild(box);
+        }
+
+        function startCms() {
+          var script = document.createElement('script');
+          script.src = cmsScript;
+          script.async = true;
+          script.onerror = function () {
+            var box = document.createElement('div');
+            box.setAttribute('role', 'alert');
+            box.style.cssText = 'max-width:640px;margin:48px auto;padding:24px;font:16px/1.5 system-ui,sans-serif;';
+            box.textContent = 'The content manager script could not be loaded. Check the network connection and try again.';
+            document.body.appendChild(box);
+          };
+          document.body.appendChild(script);
+        }
+
+        fetch(configUrl, { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Config not found');
+            return response.text();
+          })
+          .then(function (text) {
+            if (text.indexOf('REPLACE_WITH_TURBO_SITE_ID') !== -1) {
+              showSetupNotice();
+              return;
+            }
+            startCms();
+          })
+          .catch(function () {
+            showSetupNotice();
+          });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+---
+import Section from './Section.astro';
+import Breadcrumb from './Breadcrumb.astro';
+
+interface Crumb {
+  label: string;
+  path?: string;
+}
+
+interface Props {
+  id?: string;
+  dataSection?: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  breadcrumbs: Crumb[];
+  surface?: 'ivory' | 'white';
+  hasAside?: boolean;
+}
+
+const {
+  id,
+  dataSection,
+  eyebrow,
+  title,
+  subtitle,
+  description,
+  breadcrumbs,
+  surface = 'ivory',
+  hasAside = false,
+} = Astro.props;
+
+const hasDefault = Astro.slots.has('default');
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered>
+  <div class="flex flex-col gap-8">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-6">
+      <div
+        class:list={[
+          'flex flex-col gap-5',
+          hasAside ? 'lg:col-span-7 lg:pr-6' : 'max-w-[var(--reading-max)] lg:col-span-12',
+        ]}
+      >
+        <div class="flex items-center gap-3" data-motion="page-eyebrow">
+          <span class="block h-px w-8 bg-gold" aria-hidden="true"></span>
+          <span class="type-eyebrow text-navy-light">{eyebrow}</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 class="type-h1 text-balance text-navy">{title}</h1>
+          {subtitle && <p class="type-h4 text-navy-light">{subtitle}</p>}
+        </div>
+
+        {description && (
+          <p class="type-body-lg text-pretty text-charcoal">{description}</p>
+        )}
+
+        {
+          hasDefault && (
+            <div class="flex flex-col gap-4">
+              <slot />
+            </div>
+          )
+        }
+      </div>
+
+      {
+        hasAside && (
+          <div class="lg:col-span-5">
+            <slot name="aside" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</Section>

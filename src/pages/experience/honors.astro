@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getOptionalDocument,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { sortHonorsDesc, formatLongDate } from '../../lib/academic';
+
+const honorEntries = sortHonorsDesc(await getPublishedEntries('honorsRecognition'));
+const total = honorEntries.length;
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title="Honors & Recognition"
+  noindex={!availability.honorsRecognition}
+  description="Awards, honors, and recognition for Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- HONORS-S01 — Page Introduction -->
+  <PageIntro
+    id="honors-s01"
+    dataSection="honors-s01"
+    eyebrow="Recognition"
+    title="Honors & Recognition"
+    description="Awards, honors, and recognition with issuing organizations and supporting records."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'Honors & Recognition' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- HONORS-S02 — Honors Collection -->
+  <Section
+    id="honors-s02"
+    dataSection="honors-s02"
+    surface="white"
+    bordered
+    label="Awards and Recognition"
+  >
+    <div class="flex flex-col gap-10">
+      <SectionHeading eyebrow="Awards & Distinctions" title="Recognitions" as="h2">
+        <span slot="action" class="type-small text-secondary tabular-nums">
+          {total} {total === 1 ? 'Entry' : 'Entries'}
+        </span>
+      </SectionHeading>
+
+      {
+        total === 0 ? (
+          <EmptyState
+            title="No honors published yet"
+            description="Awards, honors, and recognition records will appear here once they are published."
+          />
+        ) : (
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {honorEntries.map((entry) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              const dateLabel = formatLongDate(entry.data.date);
+              return (
+                <article
+                  class="grid grid-cols-1 gap-5 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-motion="honor-item"
+                >
+                  <div class="flex flex-col gap-2 lg:col-span-4">
+                    {entry.data.issuer && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.issuer}</span>
+                    )}
+                    {dateLabel && entry.data.date && (
+                      <time
+                        datetime={entry.data.date.toISOString()}
+                        class="type-small text-secondary tabular-nums"
+                      >
+                        {dateLabel}
+                      </time>
+                    )}
+                    {entry.data.image && (
+                      <AspectImage
+                        src={entry.data.image}
+                        alt={entry.data.imageAlt ?? entry.data.title}
+                        ratio="4/3"
+                        class="mt-1"
+                      />
+                    )}
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-3 lg:col-span-8">
+                    <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">
+                        {entry.data.description}
+                      </p>
+                    )}
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {entry.data.externalUrl && (
+                        <a
+                          href={entry.data.externalUrl}
+                          class={linkActionClass}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>View Recognition</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                      {doc && (
+                        <a href={doc} class={linkActionClass}>
+                          <Icon name="file-down" class="h-4 w-4" />
+                          <span>View Document</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- HONORS-S03 — Related Academic Resources -->
+  <RelatedResources
+    id="honors-s03"
+    dataSection="honors-s03"
+    exclude={['/experience/honors/']}
+    surface="ivory"
+  />
+
+  <!-- HONORS-S04 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="honors-s04"
+        dataSection="honors-s04"
+        surface="white"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Timeline from '../../components/Timeline.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { sortProfessionalExperienceDesc } from '../../lib/academic';
+
+const experienceEntries = sortProfessionalExperienceDesc(
+  await getPublishedEntries('professionalExperience'),
+);
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+---
+
+<BaseLayout
+  title="Professional Experience"
+  noindex={!availability.professionalExperience}
+  description="Professional experience timeline for Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- EXPERIENCE-S01 — Page Introduction -->
+  <PageIntro
+    id="experience-s01"
+    dataSection="experience-s01"
+    eyebrow="Professional Record"
+    title="Professional Experience"
+    description="A chronological record of professional roles, responsibilities, contributions, and achievements."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience' },
+    ]}
+    surface="ivory"
+    hasAside
+  >
+    <aside
+      slot="aside"
+      class="flex flex-col gap-2 border border-line bg-white p-6"
+      aria-label="Record notes"
+    >
+      <span class="type-eyebrow text-gold-dark">Record Notes</span>
+      <h2 class="type-h4 text-navy">Reverse Chronological Order</h2>
+      <p class="type-small text-pretty text-charcoal">
+        Professional roles appear in reverse chronological order. Optional achievements,
+        documents, and media appear only when they are available.
+      </p>
+    </aside>
+  </PageIntro>
+
+  <!-- EXPERIENCE-S02 — Professional Timeline -->
+  <Timeline
+    id="experience-s02"
+    dataSection="experience-s02"
+    variant="experience"
+    entries={experienceEntries}
+    eyebrow="Practice & Stewardship"
+    title="Professional Journey"
+    surface="white"
+    emptyTitle="No professional entries published yet"
+    emptyDescription="Professional roles, responsibilities, and contributions will appear here once they are published."
+  />
+
+  <!-- EXPERIENCE-S03 — Related Academic Resources -->
+  <RelatedResources
+    id="experience-s03"
+    dataSection="experience-s03"
+    exclude={['/experience/']}
+    surface="ivory"
+  />
+
+  <!-- EXPERIENCE-S04 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="experience-s04"
+        dataSection="experience-s04"
+        surface="white"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

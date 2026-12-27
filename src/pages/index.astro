@@ -1,0 +1,911 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import ContactCta from '../components/ContactCta.astro';
+import AspectImage from '../components/AspectImage.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import Icon from '../components/Icon.astro';
+import {
+  getHomepage,
+  getAbout,
+  getCvDocumentLink,
+  getPublishedEntries,
+  getOrderedPublished,
+  getFeatured,
+  getOptionalImage,
+  getOptionalDocument,
+  getVerifiedContactLinks,
+  getContentAvailability,
+  sortByDateDesc,
+  hasEntries,
+  contentHref,
+} from '../lib/content';
+import { isRoutePublished, isRouteAvailable, getContactPageHref } from '../lib/navigation';
+
+/* ------------------------------------------------------------------
+   Content
+------------------------------------------------------------------ */
+
+const homepage = await getHomepage();
+const about = await getAbout();
+const cvLink = await getCvDocumentLink();
+const contactLinks = await getVerifiedContactLinks();
+const availability = await getContentAvailability();
+
+const researchPublished = await getOrderedPublished('researchInterests');
+const educationEntries = await getOrderedPublished('education');
+const experienceEntries = await getOrderedPublished('professionalExperience');
+const leadershipPublished = await getOrderedPublished('leadershipImpact');
+const writingPublished = await getOrderedPublished('researchWriting');
+const albumPublished = await getOrderedPublished('photoAlbums');
+const newsEntries = sortByDateDesc(await getPublishedEntries('newsUpdates'));
+
+/* ------------------------------------------------------------------
+   Derived values
+------------------------------------------------------------------ */
+
+const heading = homepage?.heading ?? 'Amy Nguyen';
+const subheading = homepage?.subheading ?? 'Thi Tra My Nguyen';
+const eyebrow = homepage?.eyebrow ?? 'Education · Leadership · Research';
+const identity = homepage?.identity ?? 'Educator · Founder · Educational Leader · Aspiring Researcher';
+const tagline = homepage?.tagline ?? 'Education. Leadership. Research. Impact.';
+const intro = homepage?.intro?.trim() ?? '';
+
+const portraitImage = homepage?.portraitImage ?? null;
+const hasPortrait = Boolean(portraitImage);
+const portraitAlt = homepage?.portraitAlt ?? 'Portrait of Amy Nguyen';
+
+const primaryCta = homepage?.primaryCta;
+const showPrimaryCta = Boolean(primaryCta && isRouteAvailable(primaryCta.path, availability));
+const showHeroActions = showPrimaryCta || cvLink !== null;
+
+const metrics = homepage?.impactMetrics ?? [];
+const showImpact = metrics.length > 0;
+
+// HOME-S03 — Personal Introduction
+const aboutParagraphs = (about?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const aboutImage = about?.image
+  ? { src: about.image, alt: about.imageAlt ?? 'Documentary photograph of Amy Nguyen' }
+  : null;
+const showIntroduction = aboutParagraphs.length > 0 || aboutImage !== null;
+const aboutHref = isRouteAvailable('/about/', availability) ? '/about/' : null;
+
+// HOME-S04 — Research Interests (featured = primary themes, others = secondary themes)
+const primaryInterests = getFeatured(researchPublished);
+const secondaryInterests = researchPublished.filter((entry) => !entry.data.featured);
+const showResearchInterests = hasEntries(researchPublished);
+
+// HOME-S05 — Academic Journey
+const showEducation = hasEntries(educationEntries);
+
+// HOME-S06 — Leadership & Professional Experience
+const featuredLeadership =
+  getFeatured(leadershipPublished)[0] ?? leadershipPublished[0] ?? null;
+const showExperienceSection = featuredLeadership !== null || hasEntries(experienceEntries);
+
+// HOME-S07 — Selected Research & Writing
+const writingFeatured = getFeatured(writingPublished);
+const writingOrdered = [...writingFeatured, ...writingPublished.filter((item) => !item.data.featured)];
+const writingList = writingOrdered.slice(0, 4);
+const showWriting = hasEntries(writingList);
+
+// HOME-S08 — Professional Activities (featured photo albums only)
+const activityAlbums = getFeatured(albumPublished);
+const showActivities = hasEntries(activityAlbums);
+
+// HOME-S09 — Latest Updates
+const updates = newsEntries.slice(0, 3);
+const showUpdates = hasEntries(updates);
+
+// HOME-S10 — Contact CTA (hide when no contact destination exists)
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const showContactCta = Boolean(contactCtaHref);
+
+/* ------------------------------------------------------------------
+   Display helpers
+------------------------------------------------------------------ */
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+function formatDate(value: Date | undefined | null): string {
+  if (!(value instanceof Date)) return '';
+  return dateFormatter.format(value);
+}
+
+function padNumber(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+const academicStatusLabel: Record<string, string> = {
+  completed: 'Completed',
+  'in-progress': 'In Progress',
+  'not-completed': 'Not Completed — No Degree Awarded',
+};
+
+const academicStatusTone: Record<string, 'neutral' | 'gold' | 'muted'> = {
+  completed: 'neutral',
+  'in-progress': 'gold',
+  'not-completed': 'muted',
+};
+
+function educationMarker(status: string): string {
+  if (status === 'in-progress') return 'border-gold-dark bg-gold';
+  if (status === 'completed') return 'border-navy bg-navy-light';
+  return 'border-line bg-ivory-dark';
+}
+
+const contentTypeLabel: Record<string, string> = {
+  thesis: 'Thesis',
+  'course-paper': 'Course Paper',
+  'methodological-reflection': 'Methodological Reflection',
+  'working-paper': 'Working Paper',
+  'research-article': 'Research Article',
+  book: 'Book',
+};
+
+const scholarlyStatusLabel: Record<string, string> = {
+  published: 'Published',
+  forthcoming: 'Forthcoming',
+  'under-review': 'Under Review',
+  'in-preparation': 'In Preparation',
+  'working-paper': 'Working Paper',
+  unpublished: 'Unpublished',
+};
+
+const scholarlyStatusTone: Record<string, 'neutral' | 'gold' | 'muted'> = {
+  published: 'neutral',
+  forthcoming: 'gold',
+  'under-review': 'gold',
+  'in-preparation': 'muted',
+  'working-paper': 'muted',
+  unpublished: 'muted',
+};
+
+function doiHref(doi: string): string {
+  const clean = doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
+  return `https://doi.org/${encodeURI(clean)}`;
+}
+
+function albumCover(
+  album: CollectionEntry<'photoAlbums'>,
+): { src: string; alt: string } | null {
+  const { coverImage, images, albumTitle, title } = album.data;
+  const first = images[0];
+  const src = coverImage ?? first?.src;
+  if (!src) return null;
+  const matching = images.find((image) => image.src === src);
+  const alt = matching?.alt ?? first?.alt ?? `${albumTitle ?? title} album cover`;
+  return { src, alt };
+}
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout title="Amy Nguyen — Academic & Professional Portfolio">
+  <!-- ============================================================
+       HOME-S01 — Header & Hero
+  ============================================================= -->
+  <Section id="home-s01" dataSection="home-s01" surface="ivory" spacing="default">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
+      <div
+        class:list={[
+          'flex flex-col gap-6',
+          hasPortrait ? 'lg:col-span-7 lg:pr-8' : 'max-w-[860px] lg:col-span-10',
+        ]}
+      >
+        <div class="flex items-center gap-3" data-motion="hero-eyebrow">
+          <span class="block h-px w-8 bg-gold" aria-hidden="true"></span>
+          <span class="type-eyebrow text-navy-light">{eyebrow}</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 class="type-display text-navy text-balance">{heading}</h1>
+          <p class="type-h4 text-navy-light">{subheading}</p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <p class="type-body text-secondary">{identity}</p>
+          <p class="type-body-lg border-l-2 border-gold pl-4 font-display italic text-navy">
+            {tagline}
+          </p>
+        </div>
+
+        {
+          intro && (
+            <p class="type-body-lg max-w-[580px] text-pretty text-charcoal">{intro}</p>
+          )
+        }
+
+        {
+          showHeroActions && (
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              {showPrimaryCta && primaryCta && (
+                <ButtonLink href={primaryCta.path} variant="primary" icon="arrow-right">
+                  {primaryCta.label}
+                </ButtonLink>
+              )}
+              {cvLink && (
+                <ButtonLink
+                  href={cvLink.href}
+                  variant="secondary"
+                  icon="file-down"
+                  iconPosition="left"
+                  download
+                >
+                  Download CV
+                </ButtonLink>
+              )}
+            </div>
+          )
+        }
+      </div>
+
+      {
+        hasPortrait && portraitImage && (
+          <div class="lg:col-span-5">
+            <figure class="border border-line bg-ivory-dark p-4">
+              <AspectImage
+                src={portraitImage}
+                alt={portraitAlt}
+                ratio="3/4"
+                loading="eager"
+              />
+              <figcaption class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                <span class="type-small text-secondary">
+                  Amy Nguyen (Thi Tra My Nguyen)
+                </span>
+                <span class="type-eyebrow text-navy-light">Editorial Portrait</span>
+              </figcaption>
+            </figure>
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- ============================================================
+       HOME-S02 — Impact at a Glance
+  ============================================================= -->
+  {
+    showImpact && (
+      <Section
+        id="home-s02"
+        dataSection="home-s02"
+        surface="navy"
+        spacing="compact"
+        label="Impact at a Glance"
+        class="border-y border-navy-dark"
+      >
+        <div class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-6">
+          {metrics.map((metric, index) => (
+            <div
+              class:list={[
+                'flex flex-col gap-2',
+                index > 0 && 'lg:border-l lg:border-navy-light lg:pl-6',
+                index % 2 === 1 && 'border-l border-navy-light pl-4 lg:pl-6',
+              ]}
+              data-motion="impact-metric"
+            >
+              <span class="type-h1 text-gold-light tabular-nums">{metric.value}</span>
+              <span class="type-body text-white">{metric.label}</span>
+              {metric.note && <span class="type-small text-ivory-dark">{metric.note}</span>}
+            </div>
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S03 — Personal Introduction
+  ============================================================= -->
+  {
+    showIntroduction && about && (
+      <Section id="home-s03" dataSection="home-s03" surface="white" bordered>
+        <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-6">
+          {aboutImage && (
+            <div class="lg:col-span-5 lg:pr-6">
+              <AspectImage src={aboutImage.src} alt={aboutImage.alt} ratio="4/5" />
+            </div>
+          )}
+
+          <div
+            class:list={[
+              'flex max-w-[var(--reading-max)] flex-col gap-6',
+              aboutImage ? 'lg:col-span-7' : 'lg:col-span-12',
+            ]}
+          >
+            <SectionHeading
+              eyebrow={about.eyebrow ?? 'Personal Introduction'}
+              title={about.headline ?? 'Personal Introduction'}
+              as="h2"
+            />
+            <div class="flex flex-col gap-4" data-motion="text-block">
+              {aboutParagraphs.map((paragraph, index) => (
+                <p
+                  class:list={[
+                    index === 0 ? 'type-body-lg' : 'type-body',
+                    'text-pretty text-charcoal',
+                  ]}
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            {aboutHref && (
+              <div>
+                <ButtonLink href={aboutHref} variant="quiet" icon="arrow-right">
+                  Read My Story
+                </ButtonLink>
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S04 — Research Interests
+  ============================================================= -->
+  {
+    showResearchInterests && (
+      <Section id="home-s04" dataSection="home-s04" surface="ivory" bordered>
+        <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-6">
+          <div class="flex flex-col gap-3 lg:col-span-4 lg:pr-8">
+            <span class="type-eyebrow text-navy-light">Academic Direction</span>
+            <h2 class="type-h2 text-balance text-navy">Research Interests</h2>
+          </div>
+
+          <div class="flex flex-col lg:col-span-8">
+            {primaryInterests.map((interest, index) => (
+              <article
+                class="grid grid-cols-1 gap-2 border-t border-line py-6 lg:grid-cols-12 lg:items-baseline lg:gap-4"
+                data-motion="research-item"
+              >
+                <div class="lg:col-span-2">
+                  <span class="type-h3 text-navy-light tabular-nums">
+                    {padNumber(index + 1)}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-2 lg:col-span-10">
+                  <h3 class="type-h4 text-navy">{interest.data.title}</h3>
+                  {interest.data.description && (
+                    <p class="type-body text-pretty text-charcoal">
+                      {interest.data.description}
+                    </p>
+                  )}
+                </div>
+              </article>
+            ))}
+
+            {hasEntries(primaryInterests) && (
+              <div class="border-t border-line" aria-hidden="true"></div>
+            )}
+
+            {hasEntries(secondaryInterests) && (
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-5">
+                <span class="type-eyebrow text-secondary">Secondary Themes:</span>
+                {secondaryInterests.map((interest, index) => (
+                  <Fragment>
+                    {index > 0 && (
+                      <span class="text-gold" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    <span class="type-small text-navy">{interest.data.title}</span>
+                  </Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S05 — Academic Journey
+  ============================================================= -->
+  {
+    showEducation && (
+      <Section id="home-s05" dataSection="home-s05" surface="white" bordered>
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Education & Credentials" title="Academic Journey" as="h2">
+            {isRouteAvailable('/education/', availability) && (
+              <ButtonLink slot="action" href="/education/" variant="quiet" icon="arrow-right">
+                View Education
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <ol
+            class="relative ml-1 flex max-w-[860px] flex-col gap-8 border-l border-line pl-7 lg:pl-9"
+            data-motion="timeline"
+          >
+            {educationEntries.map((entry) => (
+              <li class="relative flex flex-col gap-2" data-motion="timeline-item">
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    'absolute top-2 -left-[33px] h-2.5 w-2.5 border lg:-left-[41px]',
+                    educationMarker(entry.data.academicStatus),
+                  ]}
+                ></span>
+
+                <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
+                  <h3 class="type-h4 text-navy">{entry.data.program}</h3>
+                  <StatusBadge
+                    label={academicStatusLabel[entry.data.academicStatus] ?? entry.data.academicStatus}
+                    tone={academicStatusTone[entry.data.academicStatus] ?? 'neutral'}
+                    class="w-fit shrink-0"
+                  />
+                </div>
+
+                <p class="type-body text-charcoal">
+                  {entry.data.fieldOfStudy}
+                  <span class="text-gold-dark" aria-hidden="true"> · </span>
+                  {entry.data.institution}
+                </p>
+
+                <p class="type-small text-secondary tabular-nums">
+                  {entry.data.startDate}
+                  {entry.data.endDate ? ` – ${entry.data.endDate}` : ' – Present'}
+                  {entry.data.gpa ? ` · GPA: ${entry.data.gpa}` : ''}
+                </p>
+
+                {entry.data.description && (
+                  <p class="type-body text-pretty text-charcoal">{entry.data.description}</p>
+                )}
+
+                {entry.data.thesis && (
+                  <div class="flex flex-col gap-1 border-l-2 border-gold pl-4">
+                    <p class="type-small text-charcoal">
+                      <span class="type-eyebrow text-gold-dark">Thesis:</span>{' '}
+                      {entry.data.thesis.title}
+                    </p>
+                    {entry.data.thesis.description && (
+                      <p class="type-small text-secondary">{entry.data.thesis.description}</p>
+                    )}
+                  </div>
+                )}
+
+                {getOptionalDocument(entry.data.documentPath) && (
+                  <div>
+                    <a
+                      href={getOptionalDocument(entry.data.documentPath) ?? undefined}
+                      class={linkActionClass}
+                    >
+                      <Icon name="file-down" class="h-4 w-4" />
+                      <span>View Document</span>
+                    </a>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S06 — Leadership & Professional Experience
+  ============================================================= -->
+  {
+    showExperienceSection && (
+      <Section id="home-s06" dataSection="home-s06" surface="ivory" bordered>
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Practice & Governance"
+            title="Leadership & Professional Experience"
+            as="h2"
+          >
+            {isRouteAvailable('/experience/', availability) && (
+              <ButtonLink slot="action" href="/experience/" variant="quiet" icon="arrow-right">
+                Explore Professional Experience
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div
+            class:list={[
+              'grid grid-cols-1 items-start gap-8',
+              featuredLeadership && hasEntries(experienceEntries) && 'lg:grid-cols-12 lg:gap-6',
+            ]}
+          >
+            {featuredLeadership && (
+              <article
+                class:list={[
+                  'flex flex-col gap-4 border border-line bg-white p-6 lg:p-8',
+                  !hasEntries(experienceEntries) && 'max-w-[860px]',
+                  hasEntries(experienceEntries) && 'lg:col-span-7',
+                ]}
+                data-motion="text-block"
+              >
+                <span class="type-eyebrow text-gold-dark">
+                  {featuredLeadership.data.category ?? 'Featured Leadership'}
+                </span>
+                <h3 class="type-h3 text-navy">{featuredLeadership.data.title}</h3>
+
+                {(featuredLeadership.data.role || featuredLeadership.data.organization) && (
+                  <p class="type-body text-secondary">
+                    {featuredLeadership.data.role}
+                    {featuredLeadership.data.role && featuredLeadership.data.organization && (
+                      <span class="text-gold-dark" aria-hidden="true"> · </span>
+                    )}
+                    {featuredLeadership.data.organization}
+                  </p>
+                )}
+
+                {featuredLeadership.data.description && (
+                  <p class="type-body text-pretty text-charcoal">
+                    {featuredLeadership.data.description}
+                  </p>
+                )}
+
+                {hasEntries(featuredLeadership.data.highlights) && (
+                  <ul class="flex flex-col gap-2 border-t border-line pt-4">
+                    {featuredLeadership.data.highlights.map((highlight) => (
+                      <li class="flex gap-3 type-small text-charcoal">
+                        <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                        <span>{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {(featuredLeadership.data.startDate || featuredLeadership.data.location) && (
+                  <p class="type-small text-secondary tabular-nums">
+                    {featuredLeadership.data.startDate}
+                    {featuredLeadership.data.startDate && featuredLeadership.data.endDate
+                      ? ` – ${featuredLeadership.data.endDate}`
+                      : featuredLeadership.data.startDate
+                        ? ' – Present'
+                        : ''}
+                    {featuredLeadership.data.location
+                      ? ` · ${featuredLeadership.data.location}`
+                      : ''}
+                  </p>
+                )}
+              </article>
+            )}
+
+            {hasEntries(experienceEntries) && (
+              <div
+                class:list={[
+                  'flex flex-col',
+                  featuredLeadership ? 'lg:col-span-5' : 'max-w-[860px]',
+                ]}
+              >
+                {experienceEntries.map((entry, index) => (
+                  <article
+                    class="flex flex-col gap-2 border-t border-line py-5 first:border-t-0 first:pt-0 lg:first:border-t lg:first:pt-5"
+                    data-motion="experience-item"
+                  >
+                    <span class="type-eyebrow text-navy-light">
+                      {padNumber(index + 1)}
+                      {entry.data.category ? ` · ${entry.data.category}` : ''}
+                    </span>
+                    <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                    <p class="type-small text-secondary">
+                      {entry.data.role}
+                      <span class="text-gold-dark" aria-hidden="true"> · </span>
+                      {entry.data.organization}
+                      {entry.data.location ? ` · ${entry.data.location}` : ''}
+                    </p>
+                    <p class="type-small text-secondary tabular-nums">
+                      {entry.data.startDate}
+                      {entry.data.endDate ? ` – ${entry.data.endDate}` : ' – Present'}
+                    </p>
+                    {(entry.data.description ?? entry.data.responsibilities[0]) && (
+                      <p class="type-body text-pretty text-charcoal">
+                        {entry.data.description ?? entry.data.responsibilities[0]}
+                      </p>
+                    )}
+                    {hasEntries(entry.data.contributions) && (
+                      <ul class="flex flex-col gap-1.5 pt-1">
+                        {entry.data.contributions.map((contribution) => (
+                          <li class="flex gap-2.5 type-small text-charcoal">
+                            <span
+                              class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                              aria-hidden="true"
+                            ></span>
+                            <span>{contribution}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {getOptionalDocument(entry.data.documentPath) && (
+                      <div class="pt-1">
+                        <a
+                          href={getOptionalDocument(entry.data.documentPath) ?? undefined}
+                          class={linkActionClass}
+                        >
+                          <Icon name="file-down" class="h-4 w-4" />
+                          <span>View Document</span>
+                        </a>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S07 — Selected Research & Writing
+  ============================================================= -->
+  {
+    showWriting && (
+      <Section id="home-s07" dataSection="home-s07" surface="white" bordered>
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Academic Portfolio"
+            title="Selected Research & Writing"
+            as="h2"
+          >
+            {isRouteAvailable('/research/writing/', availability) && (
+              <ButtonLink
+                slot="action"
+                href="/research/writing/"
+                variant="quiet"
+                icon="arrow-right"
+              >
+                View All Research
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {writingList.map((entry) => {
+              const pdfHref = getOptionalDocument(entry.data.pdfPath);
+              const externalHref =
+                entry.data.externalSource ??
+                entry.data.externalUrl ??
+                null;
+              return (
+                <article
+                  class="grid grid-cols-1 items-start gap-4 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-motion="writing-item"
+                >
+                  <div class="flex flex-col gap-2 lg:col-span-3">
+                    <span class="type-eyebrow text-gold-dark">
+                      {contentTypeLabel[entry.data.contentType] ?? entry.data.contentType}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <StatusBadge
+                        label={
+                          scholarlyStatusLabel[entry.data.scholarlyStatus] ??
+                          entry.data.scholarlyStatus
+                        }
+                        tone={scholarlyStatusTone[entry.data.scholarlyStatus] ?? 'muted'}
+                      />
+                      {entry.data.year && (
+                        <span class="type-small text-secondary tabular-nums">
+                          {entry.data.year}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-2 lg:col-span-7">
+                    <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                    <p class="type-body text-pretty text-charcoal">{entry.data.abstract}</p>
+                    {entry.data.author && (
+                      <p class="type-small text-secondary">{entry.data.author}</p>
+                    )}
+                    {hasEntries(entry.data.keywords) && (
+                      <p class="type-small text-secondary">
+                        <span class="text-gold-dark" aria-hidden="true">· </span>
+                        {entry.data.keywords.join(' · ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 lg:col-span-2 lg:flex-col lg:items-end lg:gap-1">
+                    {pdfHref && (
+                      <a href={pdfHref} class={linkActionClass}>
+                        <Icon name="file-down" class="h-4 w-4" />
+                        <span>PDF</span>
+                      </a>
+                    )}
+                    {entry.data.doi && (
+                      <a
+                        href={doiHref(entry.data.doi)}
+                        class={linkActionClass}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>DOI</span>
+                        <Icon name="arrow-right" class="h-4 w-4" />
+                      </a>
+                    )}
+                    {externalHref && (
+                      <a
+                        href={externalHref}
+                        class={linkActionClass}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>Source</span>
+                        <Icon name="arrow-right" class="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S08 — Professional Activities
+  ============================================================= -->
+  {
+    showActivities && (
+      <Section id="home-s08" dataSection="home-s08" surface="ivory" bordered>
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Documentary Record" title="Professional Activities" as="h2">
+            {isRouteAvailable('/media/', availability) && (
+              <ButtonLink slot="action" href="/media/" variant="quiet" icon="arrow-right">
+                Explore Media &amp; Gallery
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {activityAlbums.map((album) => {
+              const cover = albumCover(album);
+              return (
+                <article
+                  class="flex flex-col justify-between gap-5 border border-line bg-white p-5 lg:p-6"
+                  data-motion="activity-card"
+                >
+                  <div class="flex flex-col gap-4">
+                    {cover && <AspectImage src={cover.src} alt={cover.alt} ratio="4/3" />}
+
+                    <div class="flex flex-col gap-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="type-eyebrow text-gold-dark">
+                          {album.data.category ?? 'Professional Activities'}
+                        </span>
+                        {(album.data.eventDate ?? album.data.date) && (
+                          <span class="type-small text-secondary tabular-nums">
+                            {formatDate(album.data.eventDate ?? album.data.date)}
+                          </span>
+                        )}
+                      </div>
+                      <h3 class="type-h4 text-navy">
+                        {album.data.albumTitle ?? album.data.title}
+                      </h3>
+                      {(album.data.professionalRole || album.data.location) && (
+                        <p class="type-small text-secondary">
+                          {album.data.professionalRole}
+                          {album.data.professionalRole && album.data.location && (
+                            <span class="text-gold-dark" aria-hidden="true"> · </span>
+                          )}
+                          {album.data.location}
+                        </p>
+                      )}
+                      {album.data.description && (
+                        <p class="type-small text-pretty text-charcoal">
+                          {album.data.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {hasEntries(album.data.images) && (
+                    <div class="border-t border-line pt-3">
+                      <span class="type-small text-secondary tabular-nums">
+                        {album.data.images.length}{' '}
+                        {album.data.images.length === 1 ? 'photograph' : 'photographs'}
+                      </span>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S09 — Latest Updates
+  ============================================================= -->
+  {
+    showUpdates && (
+      <Section id="home-s09" dataSection="home-s09" surface="white" bordered>
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Notes & Announcements" title="Latest Updates" as="h2">
+            {isRouteAvailable('/media/news/', availability) && (
+              <ButtonLink
+                slot="action"
+                href="/media/news/"
+                variant="quiet"
+                icon="arrow-right"
+              >
+                View All Updates
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {updates.map((entry) => (
+              <article
+                class="grid grid-cols-1 items-baseline gap-3 py-6 lg:grid-cols-12 lg:gap-6"
+                data-motion="update-item"
+              >
+                <div class="flex flex-col gap-1.5 lg:col-span-3">
+                  {entry.data.date && (
+                    <time
+                      datetime={entry.data.date.toISOString()}
+                      class="type-small text-secondary tabular-nums"
+                    >
+                      {formatDate(entry.data.date)}
+                    </time>
+                  )}
+                  {entry.data.category && (
+                    <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                  )}
+                </div>
+
+                <div class="flex max-w-[var(--reading-max)] flex-col gap-2 lg:col-span-7">
+                  <h3 class="type-h4 text-navy">{entry.data.title}</h3>
+                  {entry.data.description && (
+                    <p class="type-small text-pretty text-charcoal">
+                      {entry.data.description}
+                    </p>
+                  )}
+                </div>
+
+                {entry.data.externalUrl && (
+                  <div class="lg:col-span-2 lg:flex lg:justify-end">
+                    <a
+                      href={entry.data.externalUrl}
+                      class={linkActionClass}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>Read More</span>
+                      <Icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ============================================================
+       HOME-S10 — Contact CTA (global Footer renders in BaseLayout)
+  ============================================================= -->
+  {
+    showContactCta && contactCtaHref && (
+      <ContactCta id="home-s10" dataSection="home-s10" surface="ivory" href={contactCtaHref} />
+    )
+  }
+</BaseLayout>

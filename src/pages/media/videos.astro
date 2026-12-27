@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import MediaSubNav from '../../components/MediaSubNav.astro';
+import VideoList from '../../components/VideoList.astro';
+import {
+  getPublishedEntries,
+  sortVideosDesc,
+  getContentAvailability,
+} from '../../lib/content';
+
+const videos = sortVideosDesc(await getPublishedEntries('videos'));
+const availability = await getContentAvailability();
+---
+
+<BaseLayout
+  title="Videos"
+  noindex={!availability.videos}
+  description="Recorded talks and lectures by Amy Nguyen (Thi Tra My Nguyen), linked to external video hosts."
+>
+  <PageIntro
+    id="videos-s01"
+    dataSection="videos-s01"
+    eyebrow="Recorded Talks"
+    title="Videos"
+    description="Recorded lectures, talks, and presentations. Each item links to an external video host and does not load automatically."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Media', path: '/media/' },
+      { label: 'Videos' },
+    ]}
+    surface="ivory"
+  >
+    <MediaSubNav current="videos" class="mt-2" />
+  </PageIntro>
+
+  <VideoList
+    id="videos-s02"
+    dataSection="videos-s02"
+    entries={videos}
+    eyebrow="Recorded Talks"
+    title="All Videos"
+    surface="white"
+    columns={2}
+  />
+</BaseLayout>

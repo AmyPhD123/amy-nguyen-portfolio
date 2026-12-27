@@ -1,0 +1,30 @@
+---
+interface Props {
+  variant?: 'short' | 'full';
+  align?: 'left' | 'center';
+  tone?: 'gold' | 'line' | 'gold-light';
+  class?: string;
+}
+
+const { variant = 'short', align = 'left', tone = 'gold', class: className = '' } = Astro.props;
+
+const tones: Record<'gold' | 'line' | 'gold-light', string> = {
+  gold: 'bg-gold',
+  line: 'bg-line',
+  'gold-light': 'bg-gold-light',
+};
+---
+
+<div
+  role="presentation"
+  aria-hidden="true"
+  data-motion="divider"
+  data-motion-align={align}
+  class:list={[
+    'block h-px',
+    variant === 'full' ? 'w-full' : 'w-12',
+    tones[tone],
+    align === 'center' && 'mx-auto',
+    className,
+  ]}
+></div>

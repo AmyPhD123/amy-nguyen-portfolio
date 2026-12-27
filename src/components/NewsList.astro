@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import AspectImage from './AspectImage.astro';
+import Icon from './Icon.astro';
+import EmptyState from './EmptyState.astro';
+import { getEntrySlug, sortByDateDesc } from '../lib/content';
+import { resolveHref } from '../lib/navigation';
+import { formatLongDate } from '../lib/academic';
+
+interface Props {
+  entries: CollectionEntry<'newsUpdates'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  surface?: 'ivory' | 'white';
+  showHeading?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+const {
+  entries,
+  id,
+  dataSection,
+  eyebrow = 'Dispatches',
+  title = 'News & Updates',
+  surface = 'white',
+  showHeading = true,
+  emptyTitle = 'No news or updates published yet',
+  emptyDescription = 'Professional updates and announcements will appear here once they are published.',
+} = Astro.props;
+
+const sorted = sortByDateDesc(entries);
+const total = sorted.length;
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-8">
+    {
+      showHeading && (
+        <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+          <span slot="action" class="type-small text-secondary tabular-nums">
+            {total} {total === 1 ? 'Update' : 'Updates'}
+          </span>
+        </SectionHeading>
+      )
+    }
+
+    {
+      total === 0 ? (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      ) : (
+        <div class="flex flex-col divide-y divide-line border-y border-line">
+          {sorted.map((entry) => {
+            const dateLabel = formatLongDate(entry.data.date);
+            const detailHref = resolveHref(`/media/news/${getEntrySlug(entry)}/`);
+            return (
+              <article
+                class="grid grid-cols-1 items-start gap-5 py-6 lg:grid-cols-12 lg:gap-6"
+                data-motion="news-item"
+              >
+                {entry.data.image && (
+                  <div class="lg:col-span-3">
+                    <AspectImage
+                      src={entry.data.image}
+                      alt={entry.data.imageAlt ?? entry.data.title}
+                      ratio="16/10"
+                    />
+                  </div>
+                )}
+
+                <div
+                  class:list={[
+                    'flex max-w-[var(--reading-max)] flex-col gap-2',
+                    entry.data.image ? 'lg:col-span-9' : 'lg:col-span-12',
+                  ]}
+                >
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {entry.data.category && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                    )}
+                    {dateLabel && entry.data.date && (
+                      <>
+                        {entry.data.category && (
+                          <span class="text-gold" aria-hidden="true">·</span>
+                        )}
+                        <time
+                          datetime={entry.data.date.toISOString()}
+                          class="type-small text-secondary tabular-nums"
+                        >
+                          {dateLabel}
+                        </time>
+                      </>
+                    )}
+                  </div>
+
+                  <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                  {entry.data.description && (
+                    <p class="type-body text-pretty text-charcoal">{entry.data.description}</p>
+                  )}
+
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+                    <a href={detailHref} class={linkActionClass}>
+                      <span>Read Update</span>
+                      <Icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                    {entry.data.externalUrl && (
+                      <a
+                        href={entry.data.externalUrl}
+                        class={linkActionClass}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>External Link</span>
+                        <Icon name="external-link" class="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
+  </div>
+</Section>

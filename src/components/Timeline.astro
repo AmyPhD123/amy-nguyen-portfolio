@@ -1,0 +1,312 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import StatusBadge from './StatusBadge.astro';
+import AspectImage from './AspectImage.astro';
+import Icon from './Icon.astro';
+import EmptyState from './EmptyState.astro';
+import { getOptionalDocument } from '../lib/content';
+import {
+  academicStatusLabel,
+  academicStatusTone,
+  educationMarkerClass,
+  formatEducationPeriod,
+  formatExperiencePeriod,
+} from '../lib/academic';
+
+interface Props {
+  variant: 'education' | 'experience';
+  entries:
+    | CollectionEntry<'education'>[]
+    | CollectionEntry<'professionalExperience'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow: string;
+  title: string;
+  surface?: 'ivory' | 'white';
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+const {
+  variant,
+  entries,
+  id,
+  dataSection,
+  eyebrow,
+  title,
+  surface = 'white',
+  emptyTitle = 'No records published yet',
+  emptyDescription,
+} = Astro.props;
+
+const count = entries.length;
+const countLabel = `${count} ${count === 1 ? 'Entry' : 'Entries'}`;
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+
+const educationEntries = variant === 'education' ? (entries as CollectionEntry<'education'>[]) : [];
+const experienceEntries =
+  variant === 'experience' ? (entries as CollectionEntry<'professionalExperience'>[]) : [];
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-10">
+    <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+      <span slot="action" class="type-small text-secondary tabular-nums">{countLabel}</span>
+    </SectionHeading>
+
+    {
+      count === 0 ? (
+        <EmptyState title={emptyTitle} description={emptyDescription} />
+      ) : (
+        <ol
+          class="relative ml-1 flex flex-col gap-10 border-l border-gold/50 pl-7 lg:ml-2 lg:gap-12 lg:pl-9"
+          data-motion="timeline"
+        >
+          {variant === 'education' &&
+            educationEntries.map((entry) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              return (
+                <li class="relative" data-motion="timeline-item">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute top-2 -left-[34px] h-2.5 w-2.5 border lg:-left-[42px]',
+                      educationMarkerClass(entry.data.academicStatus),
+                    ]}
+                  />
+
+                  <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+                    <div class="flex flex-col gap-4 lg:col-span-4 lg:pr-4">
+                      <StatusBadge
+                        label={
+                          academicStatusLabel[entry.data.academicStatus] ??
+                          entry.data.academicStatus
+                        }
+                        tone={academicStatusTone[entry.data.academicStatus] ?? 'neutral'}
+                        class="w-fit"
+                      />
+
+                      <div class="flex flex-col gap-1">
+                        <span class="type-eyebrow text-secondary">Study Period</span>
+                        <span class="type-small text-charcoal tabular-nums">
+                          {formatEducationPeriod(entry.data)}
+                        </span>
+                      </div>
+
+                      {entry.data.location && (
+                        <div class="flex flex-col gap-1">
+                          <span class="type-eyebrow text-secondary">Location</span>
+                          <span class="type-small text-charcoal">{entry.data.location}</span>
+                        </div>
+                      )}
+
+                      {entry.data.gpa !== undefined && entry.data.gpa !== '' && (
+                        <div class="flex flex-col gap-1">
+                          <span class="type-eyebrow text-secondary">GPA</span>
+                          <span class="type-small text-charcoal tabular-nums">
+                            {entry.data.gpa}
+                          </span>
+                        </div>
+                      )}
+
+                      {entry.data.image && (
+                        <AspectImage
+                          src={entry.data.image}
+                          alt={entry.data.imageAlt ?? entry.data.institution}
+                          ratio="4/3"
+                          class="mt-1"
+                        />
+                      )}
+                    </div>
+
+                    <div class="flex max-w-[var(--reading-max)] flex-col gap-3 lg:col-span-8">
+                      <div class="flex flex-col gap-1">
+                        <h3 class="type-h3 text-navy">{entry.data.program}</h3>
+                        <p class="type-body text-charcoal">{entry.data.institution}</p>
+                        <p class="type-small text-secondary">{entry.data.fieldOfStudy}</p>
+                      </div>
+
+                      {entry.data.description && (
+                        <p class="type-body text-pretty text-charcoal">
+                          {entry.data.description}
+                        </p>
+                      )}
+
+                      {entry.data.thesis && (
+                        <div class="flex flex-col gap-1 border-l-2 border-gold pl-4">
+                          <span class="type-eyebrow text-gold-dark">
+                            Thesis
+                            {entry.data.thesis.year ? ` · ${entry.data.thesis.year}` : ''}
+                          </span>
+                          <p class="type-body text-charcoal">{entry.data.thesis.title}</p>
+                          {entry.data.thesis.description && (
+                            <p class="type-small text-secondary">
+                              {entry.data.thesis.description}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {entry.data.achievements.length > 0 && (
+                        <div class="flex flex-col gap-2">
+                          <span class="type-eyebrow text-secondary">
+                            Academic Achievements
+                          </span>
+                          <ul class="flex flex-col gap-1.5">
+                            {entry.data.achievements.map((achievement) => (
+                              <li class="flex gap-2.5 type-small text-charcoal">
+                                <span
+                                  class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                                  aria-hidden="true"
+                                ></span>
+                                <span>{achievement}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {doc && (
+                        <div>
+                          <a href={doc} class={linkActionClass}>
+                            <Icon name="file-down" class="h-4 w-4" />
+                            <span>View Document</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+
+          {variant === 'experience' &&
+            experienceEntries.map((entry) => {
+              const doc = getOptionalDocument(entry.data.documentPath);
+              return (
+                <li class="relative" data-motion="timeline-item">
+                  <span
+                    aria-hidden="true"
+                    class="absolute top-2 -left-[34px] h-2.5 w-2.5 border border-navy bg-navy-light lg:-left-[42px]"
+                  ></span>
+
+                  <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+                    <div class="flex flex-col gap-4 lg:col-span-4 lg:pr-4">
+                      {entry.data.category && (
+                        <span class="type-eyebrow text-gold-dark">
+                          {entry.data.category}
+                        </span>
+                      )}
+
+                      <div class="flex flex-col gap-1">
+                        <span class="type-eyebrow text-secondary">Employment Period</span>
+                        <span class="type-small text-charcoal tabular-nums">
+                          {formatExperiencePeriod(entry.data)}
+                        </span>
+                      </div>
+
+                      {entry.data.location && (
+                        <div class="flex flex-col gap-1">
+                          <span class="type-eyebrow text-secondary">Location</span>
+                          <span class="type-small text-charcoal">{entry.data.location}</span>
+                        </div>
+                      )}
+
+                      {entry.data.image && (
+                        <AspectImage
+                          src={entry.data.image}
+                          alt={entry.data.imageAlt ?? entry.data.organization}
+                          ratio="4/3"
+                          class="mt-1"
+                        />
+                      )}
+                    </div>
+
+                    <div class="flex max-w-[var(--reading-max)] flex-col gap-3 lg:col-span-8">
+                      <div class="flex flex-col gap-1">
+                        <h3 class="type-h3 text-navy">{entry.data.title}</h3>
+                        <p class="type-body text-charcoal">
+                          {entry.data.role}
+                          <span class="text-gold-dark" aria-hidden="true"> · </span>
+                          {entry.data.organization}
+                        </p>
+                      </div>
+
+                      {entry.data.description && (
+                        <p class="type-body text-pretty text-charcoal">
+                          {entry.data.description}
+                        </p>
+                      )}
+
+                      {entry.data.responsibilities.length > 0 && (
+                        <div class="flex flex-col gap-2">
+                          <span class="type-eyebrow text-secondary">Responsibilities</span>
+                          <ul class="flex flex-col gap-1.5">
+                            {entry.data.responsibilities.map((item) => (
+                              <li class="flex gap-2.5 type-small text-charcoal">
+                                <span
+                                  class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                                  aria-hidden="true"
+                                ></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {entry.data.contributions.length > 0 && (
+                        <div class="flex flex-col gap-2">
+                          <span class="type-eyebrow text-secondary">Contributions</span>
+                          <ul class="flex flex-col gap-1.5">
+                            {entry.data.contributions.map((item) => (
+                              <li class="flex gap-2.5 type-small text-charcoal">
+                                <span
+                                  class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                                  aria-hidden="true"
+                                ></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {entry.data.achievements && entry.data.achievements.length > 0 && (
+                        <div class="flex flex-col gap-2">
+                          <span class="type-eyebrow text-secondary">Achievements</span>
+                          <ul class="flex flex-col gap-1.5">
+                            {entry.data.achievements.map((item) => (
+                              <li class="flex gap-2.5 type-small text-charcoal">
+                                <span
+                                  class="mt-2 block h-1 w-1 shrink-0 bg-gold"
+                                  aria-hidden="true"
+                                ></span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {doc && (
+                        <div>
+                          <a href={doc} class={linkActionClass}>
+                            <Icon name="file-down" class="h-4 w-4" />
+                            <span>View Document</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+        </ol>
+      )
+    }
+  </div>
+</Section>

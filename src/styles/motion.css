@@ -1,0 +1,269 @@
+/* ------------------------------------------------------------------
+   Global Motion System — tokens and progressive-enhancement states
+   Default state: all content is visible. Hidden states apply only when
+   JavaScript adds html.motion-ready and the element is marked pending.
+------------------------------------------------------------------ */
+:root {
+  --motion-instant: 0ms;
+  --motion-micro: 120ms;
+  --motion-fast: 180ms;
+  --motion-standard: 250ms;
+  --motion-moderate: 400ms;
+  --motion-editorial: 600ms;
+  --motion-extended: 800ms;
+
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-linear: linear;
+
+  /* Mobile defaults */
+  --reveal-distance: 12px;
+  --img-reveal-scale: 1.02;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --reveal-distance: 16px;
+    --img-reveal-scale: 1.03;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --reveal-distance: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MC-03/04/05 Section, text, stagger reveals
+------------------------------------------------------------------ */
+html.motion-ready [data-motion-state="pending"] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+  will-change: opacity, transform;
+}
+
+html.motion-ready [data-motion-state="revealed"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-editorial) var(--motion-ease-out) var(--motion-delay, 0ms),
+    transform var(--motion-editorial) var(--motion-ease-out) var(--motion-delay, 0ms);
+}
+
+/* MC-14 Editorial divider reveal */
+html.motion-ready [data-motion-state="pending"][data-motion="divider"] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+html.motion-ready [data-motion-align="center"][data-motion="divider"] {
+  transform-origin: center center;
+}
+
+html.motion-ready [data-motion-state="revealed"][data-motion="divider"] {
+  opacity: 1;
+  transform: scaleX(1);
+  transition: transform var(--motion-editorial) var(--motion-ease-out) var(--motion-delay, 0ms);
+}
+
+/* MC-06 Image reveal */
+html.motion-ready [data-motion-image][data-motion-state="pending"] {
+  opacity: 0;
+}
+
+html.motion-ready [data-motion-image][data-motion-state="revealed"] {
+  opacity: 1;
+  transition: opacity var(--motion-editorial) var(--motion-ease-out) var(--motion-delay, 0ms);
+}
+
+html.motion-ready [data-motion-image] img {
+  transform: scale(var(--img-reveal-scale));
+}
+
+html.motion-ready [data-motion-image][data-motion-state="revealed"] img {
+  transform: scale(1);
+  transition: transform var(--motion-extended) var(--motion-ease-out) var(--motion-delay, 0ms);
+}
+
+/* MC-01 Page entrance (eyebrow only — never hero heading or primary image) */
+html.motion-ready [data-motion="hero-eyebrow"],
+html.motion-ready [data-motion="page-eyebrow"] {
+  animation: motion-eyebrow-in var(--motion-moderate) var(--motion-ease-out) both;
+}
+
+@keyframes motion-eyebrow-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MC-13 Subtle featured image parallax (desktop only)
+------------------------------------------------------------------ */
+@media (min-width: 1024px) {
+  html.motion-ready [data-motion="parallax"] img {
+    transform: scale(1.06) translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MC-07 Conditional sticky story media (desktop conditions checked in JS)
+------------------------------------------------------------------ */
+@media (min-width: 1024px) and (min-height: 620px) {
+  html.motion-ready [data-motion="sticky-media"][data-sticky-active] {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+  }
+}
+
+/* ------------------------------------------------------------------
+   MC-08 Active chapter indicator
+------------------------------------------------------------------ */
+html.motion-ready [data-motion="chapter-indicator"] a {
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    border-color var(--motion-fast) var(--motion-ease-standard);
+}
+
+html.motion-ready [data-motion="chapter-indicator"] a[aria-current="true"] {
+  color: var(--color-navy);
+}
+
+/* ------------------------------------------------------------------
+   MC-09 Reading progress
+------------------------------------------------------------------ */
+.motion-progress {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.motion-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------
+   MC-10 Timeline progress
+------------------------------------------------------------------ */
+html.motion-ready [data-motion="timeline"] {
+  --timeline-progress: 1;
+}
+
+html.motion-ready [data-motion="timeline"]::before {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background-color: var(--color-gold-dark);
+  transform: scaleY(var(--timeline-progress, 1));
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   MC-12 Chapter image crossfade (opt-in markup only)
+------------------------------------------------------------------ */
+html.motion-ready [data-motion="chapter-crossfade"] [data-crossfade-item] {
+  transition: opacity var(--motion-editorial) var(--motion-ease-out);
+}
+
+html.motion-ready [data-motion="chapter-crossfade"][data-crossfade-active] [data-crossfade-item] {
+  opacity: 0;
+}
+
+html.motion-ready
+  [data-motion="chapter-crossfade"][data-crossfade-active]
+  [data-crossfade-item].is-active {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------
+   MC-15 Interactive feedback
+------------------------------------------------------------------ */
+html.motion-ready .type-button,
+html.motion-ready .type-nav {
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease-standard);
+}
+
+html.motion-ready .type-button:active {
+  transform: translateY(1px);
+  transition-duration: var(--motion-micro);
+}
+
+html.motion-ready a:focus-visible,
+html.motion-ready button:focus-visible {
+  transition-duration: var(--motion-instant);
+}
+
+/* ------------------------------------------------------------------
+   MC-16 Reduced motion — immediate content visibility, no effects
+------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready [data-motion-state],
+  html.motion-ready [data-motion-image] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html.motion-ready [data-motion-image] img,
+  html.motion-ready [data-motion="parallax"] img {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  html.motion-ready [data-motion="timeline"]::before {
+    display: none;
+  }
+
+  html.motion-ready [data-motion="sticky-media"] {
+    position: static !important;
+  }
+
+  .motion-progress {
+    display: none !important;
+  }
+}
+
+html.motion-reduced [data-motion-state],
+html.motion-reduced [data-motion-image] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html.motion-reduced [data-motion-image] img,
+html.motion-reduced [data-motion="parallax"] img {
+  transform: none !important;
+  transition: none !important;
+}
+
+html.motion-reduced [data-motion="sticky-media"] {
+  position: static !important;
+}

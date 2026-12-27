@@ -1,0 +1,172 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import Section from '../../../components/Section.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import AspectImage from '../../../components/AspectImage.astro';
+import Icon from '../../../components/Icon.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import {
+  getPublishedEntries,
+  getEntrySlug,
+  sortAlbumsDesc,
+} from '../../../lib/content';
+import { resolveHref } from '../../../lib/navigation';
+import { formatLongDate } from '../../../lib/academic';
+
+interface Props {
+  album: CollectionEntry<'photoAlbums'>;
+  newer: CollectionEntry<'photoAlbums'> | null;
+  older: CollectionEntry<'photoAlbums'> | null;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const albums = sortAlbumsDesc(await getPublishedEntries('photoAlbums'));
+  return albums.map((album, index) => ({
+    params: { slug: getEntrySlug(album) },
+    props: {
+      album,
+      newer: index > 0 ? albums[index - 1] : null,
+      older: index < albums.length - 1 ? albums[index + 1] : null,
+    },
+  }));
+};
+
+const { album, newer, older } = Astro.props;
+
+const title = album.data.albumTitle ?? album.data.title;
+const date = album.data.eventDate ?? album.data.date;
+const dateLabel = formatLongDate(date);
+const images = album.data.images;
+const metaRows = [
+  dateLabel ? { label: 'Event Date', value: dateLabel } : null,
+  album.data.location ? { label: 'Location', value: album.data.location } : null,
+  album.data.professionalRole
+    ? { label: 'Professional Role', value: album.data.professionalRole }
+    : null,
+].filter((row): row is { label: string; value: string } => row !== null);
+const hasAside = metaRows.length > 0;
+
+const linkNavClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={title}
+  description={album.data.description ?? `Photo album: ${title}`}
+>
+  <!-- ALBUM-S01 — Album Introduction & Metadata -->
+  <PageIntro
+    id="album-s01"
+    dataSection="album-s01"
+    eyebrow={album.data.category ?? 'Photo Album'}
+    title={title}
+    description={album.data.description}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Media', path: '/media/' },
+      { label: 'Photo Albums', path: '/media/' },
+      { label: title },
+    ]}
+    surface="ivory"
+    hasAside={hasAside}
+  >
+    <p class="type-small text-secondary">
+      <a href={resolveHref('/media/')} class={linkNavClass}>
+        <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+        <span>Back to Photo Albums</span>
+      </a>
+    </p>
+
+    {
+      hasAside && (
+        <div slot="aside">
+          <aside
+            class="flex flex-col gap-4 border border-line bg-white p-6"
+            aria-label="Album details"
+          >
+            {metaRows.map((row) => (
+              <div class="flex flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <span class="type-eyebrow text-secondary">{row.label}</span>
+                <span class="type-small text-charcoal">{row.value}</span>
+              </div>
+            ))}
+          </aside>
+        </div>
+      )
+    }
+  </PageIntro>
+
+  <!-- ALBUM-S02 — Documentary Photographs -->
+  <Section
+    id="album-s02"
+    dataSection="album-s02"
+    surface="white"
+    bordered
+    label="Album Photographs"
+  >
+    <div class="flex flex-col gap-10">
+      <SectionHeading eyebrow="Documentary Record" title="Album Photographs" as="h2">
+        <span slot="action" class="type-small text-secondary tabular-nums">
+          {images.length} {images.length === 1 ? 'Photograph' : 'Photographs'}
+        </span>
+      </SectionHeading>
+
+      {
+        images.length === 0 ? (
+          <EmptyState
+            title="No photographs in this album yet"
+            description="Photographs and captions will appear here once they are published."
+          />
+        ) : (
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {images.map((image) => (
+              <figure class="flex flex-col gap-3" data-motion="album-photo">
+                <AspectImage src={image.src} alt={image.alt} ratio="4/3" loading="lazy" />
+                {image.caption && (
+                  <figcaption class="type-small border-l-2 border-gold pl-3 text-secondary">
+                    {image.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- ALBUM-S03 — Related Album Navigation -->
+  {
+    (newer || older) && (
+      <Section id="album-s03" dataSection="album-s03" surface="ivory" label="More Albums">
+        <nav aria-label="Related albums" class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          {newer ? (
+            <a
+              href={resolveHref(`/media/albums/${getEntrySlug(newer)}/`)}
+              class={linkNavClass}
+            >
+              <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+              <span>Newer Album: {newer.data.albumTitle ?? newer.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {older ? (
+            <a
+              href={resolveHref(`/media/albums/${getEntrySlug(older)}/`)}
+              class={linkNavClass}
+            >
+              <span>Older Album: {older.data.albumTitle ?? older.data.title}</span>
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </Section>
+    )
+  }
+</BaseLayout>

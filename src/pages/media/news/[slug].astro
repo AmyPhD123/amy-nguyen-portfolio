@@ -1,0 +1,158 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import Section from '../../../components/Section.astro';
+import AspectImage from '../../../components/AspectImage.astro';
+import Icon from '../../../components/Icon.astro';
+import {
+  getPublishedEntries,
+  getEntrySlug,
+  sortByDateDesc,
+} from '../../../lib/content';
+import { resolveHref } from '../../../lib/navigation';
+import { formatLongDate } from '../../../lib/academic';
+
+interface Props {
+  entry: CollectionEntry<'newsUpdates'>;
+  newer: CollectionEntry<'newsUpdates'> | null;
+  older: CollectionEntry<'newsUpdates'> | null;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const news = sortByDateDesc(await getPublishedEntries('newsUpdates'));
+  return news.map((entry, index) => ({
+    params: { slug: getEntrySlug(entry) },
+    props: {
+      entry,
+      newer: index > 0 ? news[index - 1] : null,
+      older: index < news.length - 1 ? news[index + 1] : null,
+    },
+  }));
+};
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const dateLabel = formatLongDate(entry.data.date);
+
+const linkNavClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description ?? `News update: ${entry.data.title}`}
+>
+  <!-- NEWS-DETAIL-S01 — Page Introduction -->
+  <PageIntro
+    id="news-detail-s01"
+    dataSection="news-detail-s01"
+    eyebrow={entry.data.category ?? 'News & Updates'}
+    title={entry.data.title}
+    subtitle={dateLabel || undefined}
+    description={entry.data.description}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Media', path: '/media/' },
+      { label: 'News & Updates', path: '/media/news/' },
+      { label: entry.data.title },
+    ]}
+    surface="ivory"
+  >
+    <p class="type-small text-secondary">
+      <a href={resolveHref('/media/news/')} class={linkNavClass}>
+        <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+        <span>Back to News &amp; Updates</span>
+      </a>
+    </p>
+  </PageIntro>
+
+  <!-- NEWS-DETAIL-S02 — Update Content -->
+  <Section
+    id="news-detail-s02"
+    dataSection="news-detail-s02"
+    surface="white"
+    bordered
+    label="Update Content"
+  >
+    <div class="mx-auto flex max-w-[var(--reading-max)] flex-col gap-8">
+      {
+        entry.data.image && (
+          <figure class="border border-line bg-ivory-dark p-3">
+            <AspectImage
+              src={entry.data.image}
+              alt={entry.data.imageAlt ?? entry.data.title}
+              ratio="16/9"
+              loading="eager"
+            />
+          </figure>
+        )
+      }
+
+      {
+        entry.data.date && (
+          <p class="type-small text-secondary">
+            <time datetime={entry.data.date.toISOString()} class="tabular-nums">
+              {dateLabel}
+            </time>
+          </p>
+        )
+      }
+
+      <div class="type-body flex flex-col gap-4 text-pretty text-charcoal" data-news-body>
+        <Content />
+      </div>
+
+      {
+        entry.data.externalUrl && (
+          <div>
+            <a
+              href={entry.data.externalUrl}
+              class={linkNavClass}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>External Link</span>
+              <Icon name="external-link" class="h-4 w-4" />
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- NEWS-DETAIL-S03 — More Updates -->
+  {
+    (newer || older) && (
+      <Section
+        id="news-detail-s03"
+        dataSection="news-detail-s03"
+        surface="ivory"
+        label="More Updates"
+      >
+        <nav
+          aria-label="Related updates"
+          class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          {newer ? (
+            <a href={resolveHref(`/media/news/${getEntrySlug(newer)}/`)} class={linkNavClass}>
+              <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+              <span>Newer Update: {newer.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {older ? (
+            <a href={resolveHref(`/media/news/${getEntrySlug(older)}/`)} class={linkNavClass}>
+              <span>Older Update: {older.data.title}</span>
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </Section>
+    )
+  }
+</BaseLayout>

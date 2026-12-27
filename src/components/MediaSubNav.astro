@@ -1,0 +1,59 @@
+---
+import { getContentAvailability } from '../lib/content';
+import { isRouteAvailable, resolveHref } from '../lib/navigation';
+
+interface Props {
+  current: 'albums' | 'videos' | 'news';
+  class?: string;
+}
+
+const { current, class: className = '' } = Astro.props;
+
+const availability = await getContentAvailability();
+
+interface LinkItem {
+  id: 'albums' | 'videos' | 'news';
+  label: string;
+  path: string;
+}
+
+const allItems: LinkItem[] = [
+  { id: 'albums', label: 'Photo Albums', path: '/media/' },
+  { id: 'videos', label: 'Videos', path: '/media/videos/' },
+  { id: 'news', label: 'News & Updates', path: '/media/news/' },
+];
+
+const keys = {
+  albums: 'photoAlbums',
+  videos: 'videos',
+  news: 'newsUpdates',
+} as const;
+
+const links = allItems
+  .filter((item) => item.id === current || isRouteAvailable(item.path, availability) && availability[keys[item.id]])
+  .map((item) => ({ ...item, href: resolveHref(item.path) }));
+---
+
+{
+  links.length > 0 && (
+    <nav
+      aria-label="Media Archive Sections"
+      class:list={['flex flex-wrap items-center gap-x-7 gap-y-1 border-t border-line pt-5', className]}
+    >
+      {links.map((item) => (
+        <a
+          href={item.href}
+          aria-current={item.id === current ? 'page' : undefined}
+          class:list={[
+            'type-nav inline-flex min-h-11 items-center border-b-2 pb-1 transition-colors duration-150 ease-out',
+            item.id === current
+              ? 'border-gold text-navy'
+              : 'border-transparent text-secondary hover:text-navy',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  )
+}

@@ -1,0 +1,57 @@
+---
+import { resolveHref } from '../lib/navigation';
+
+interface BreadcrumbItem {
+  label: string;
+  path?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { items, tone = 'light', class: className = '' } = Astro.props;
+
+const linkTone = tone === 'dark' ? 'text-gold-light hover:text-white' : 'text-secondary hover:text-navy';
+const currentTone = tone === 'dark' ? 'text-white' : 'text-navy';
+const separatorTone = tone === 'dark' ? 'text-gold' : 'text-gold-dark';
+---
+
+<nav aria-label="Breadcrumb" class={className}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <li class="flex items-center gap-2">
+            {item.path && !isLast ? (
+              <a
+                href={resolveHref(item.path)}
+                class:list={['type-caption uppercase tracking-[0.12em] transition-colors', linkTone]}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <span
+                aria-current={isLast ? 'page' : undefined}
+                class:list={[
+                  'type-caption uppercase tracking-[0.12em]',
+                  isLast ? currentTone : linkTone,
+                ]}
+              >
+                {item.label}
+              </span>
+            )}
+            {!isLast && (
+              <span aria-hidden="true" class:list={['type-caption', separatorTone]}>
+                /
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

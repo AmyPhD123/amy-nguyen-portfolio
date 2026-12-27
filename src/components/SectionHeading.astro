@@ -1,0 +1,66 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  as?: 'h1' | 'h2' | 'h3';
+  tone?: 'light' | 'dark';
+  align?: 'left' | 'center';
+  titleId?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  as = 'h2',
+  tone = 'light',
+  align = 'left',
+  titleId,
+  class: className = '',
+} = Astro.props;
+
+const HeadingTag = as;
+const headingClass = as === 'h1' ? 'type-h1' : as === 'h2' ? 'type-h2' : 'type-h3';
+const headingTone = tone === 'dark' ? 'text-white' : 'text-navy';
+const eyebrowTone = tone === 'dark' ? 'text-gold-light' : 'text-gold-dark';
+const bodyTone = tone === 'dark' ? 'text-ivory-dark' : 'text-charcoal';
+const hasAction = Astro.slots.has('action');
+const hasBody = Astro.slots.has('default');
+---
+
+<div
+  data-motion="section-heading"
+  class:list={[align === 'center' ? 'flex flex-col items-center text-center' : 'flex flex-col', className]}
+>
+  {
+    align === 'center' ? (
+      <div class="flex flex-col items-center gap-2">
+        {eyebrow && <p class:list={['type-eyebrow', eyebrowTone]}>{eyebrow}</p>}
+        <HeadingTag id={titleId} class:list={[headingClass, headingTone, 'text-balance']}>
+          {title}
+        </HeadingTag>
+      </div>
+    ) : (
+      <div class="flex w-full flex-col gap-6 border-b border-line pb-6 md:flex-row md:items-end md:justify-between">
+        <div class="flex flex-col gap-2">
+          {eyebrow && <p class:list={['type-eyebrow', eyebrowTone]}>{eyebrow}</p>}
+          <HeadingTag id={titleId} class:list={[headingClass, headingTone, 'text-balance']}>
+            {title}
+          </HeadingTag>
+        </div>
+        {hasAction && (
+          <div class="shrink-0">
+            <slot name="action" />
+          </div>
+        )}
+      </div>
+    )
+  }
+  {
+    hasBody && (
+      <div class:list={['mt-6', bodyTone]}>
+        <slot />
+      </div>
+    )
+  }
+</div>

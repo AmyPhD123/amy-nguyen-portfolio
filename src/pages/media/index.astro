@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import MediaSubNav from '../../components/MediaSubNav.astro';
+import AlbumCollection from '../../components/AlbumCollection.astro';
+import VideoList from '../../components/VideoList.astro';
+import NewsList from '../../components/NewsList.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import ButtonLink from '../../components/ButtonLink.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getFeatured,
+  sortAlbumsDesc,
+  sortVideosDesc,
+  sortByDateDesc,
+  getAlbumCover,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { formatLongDate } from '../../lib/academic';
+
+const albums = sortAlbumsDesc(await getPublishedEntries('photoAlbums'));
+const videos = sortVideosDesc(await getPublishedEntries('videos'));
+const news = sortByDateDesc(await getPublishedEntries('newsUpdates'));
+
+const featuredAlbums = getFeatured(albums);
+const featuredAlbum = featuredAlbums[0] ?? null;
+const featuredCover = featuredAlbum ? getAlbumCover(featuredAlbum) : null;
+const featuredDate = featuredAlbum ? (featuredAlbum.data.eventDate ?? featuredAlbum.data.date) : undefined;
+const featuredCount = featuredAlbum?.data.images.length ?? 0;
+
+const featuredVideos = getFeatured(videos);
+const videoList = (featuredVideos.length > 0 ? featuredVideos : videos).slice(0, 2);
+const newsList = news.slice(0, 3);
+
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+---
+
+<BaseLayout
+  title="Media & Gallery"
+  noindex={!availability.media}
+  description="Documentary photo albums, recorded talks, and professional updates from Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- MEDIA-S01 — Page Introduction & Media Navigation -->
+  <PageIntro
+    id="media-s01"
+    dataSection="media-s01"
+    eyebrow="Professional Activities"
+    title="Media & Gallery"
+    description="A curated archive of documentary photography, recorded talks, and professional updates."
+    breadcrumbs={[{ label: 'Home', path: '/' }, { label: 'Media' }]}
+    surface="ivory"
+    hasAside
+  >
+    <MediaSubNav current="albums" class="mt-2" />
+
+    <aside
+      slot="aside"
+      class="flex flex-col gap-2 border-l border-line pl-5"
+      aria-label="Archive policy"
+    >
+      <span class="type-eyebrow text-navy-light">Archive Policy</span>
+      <p class="type-small text-pretty text-secondary">
+        Photography, video links, and updates are published only when they are verified and
+        ready. Missing media is hidden until it is available.
+      </p>
+    </aside>
+  </PageIntro>
+
+  <!-- MEDIA-S02 — Featured Photo Album -->
+  {
+    featuredAlbum && (
+      <Section id="media-s02" dataSection="media-s02" surface="white" bordered label="Featured Album">
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Featured Archive" title="Featured Album" as="h2">
+            {featuredCount > 0 && (
+              <span slot="action" class="type-eyebrow text-navy-light tabular-nums">
+                {featuredCount} {featuredCount === 1 ? 'Photograph' : 'Photographs'}
+              </span>
+            )}
+          </SectionHeading>
+
+          <article class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
+            {featuredCover && (
+              <div class="lg:col-span-7">
+                <figure class="border border-line bg-ivory-dark p-3 lg:p-4">
+                  <AspectImage
+                    src={featuredCover.src}
+                    alt={featuredCover.alt}
+                    ratio="16/10"
+                    parallax
+                  />
+                </figure>
+              </div>
+            )}
+
+            <div
+              class:list={[
+                'flex flex-col gap-5',
+                featuredCover ? 'lg:col-span-5' : 'max-w-[var(--reading-max)] lg:col-span-12',
+              ]}
+            >
+              <div class="flex flex-col gap-1">
+                {featuredAlbum.data.category && (
+                  <span class="type-eyebrow text-gold-dark">{featuredAlbum.data.category}</span>
+                )}
+                <h3 class="type-h3 text-navy text-balance">
+                  {featuredAlbum.data.albumTitle ?? featuredAlbum.data.title}
+                </h3>
+              </div>
+
+              {(featuredDate || featuredAlbum.data.location) && (
+                <div class="flex flex-col gap-1 border-y border-line py-4">
+                  {featuredDate && (
+                    <span class="type-small text-secondary tabular-nums">
+                      {formatLongDate(featuredDate)}
+                    </span>
+                  )}
+                  {featuredAlbum.data.location && (
+                    <span class="type-small text-secondary">{featuredAlbum.data.location}</span>
+                  )}
+                </div>
+              )}
+
+              {featuredAlbum.data.description && (
+                <p class="type-body text-pretty text-charcoal">
+                  {featuredAlbum.data.description}
+                </p>
+              )}
+
+              <div>
+                <ButtonLink
+                  href={`/media/albums/${featuredAlbum.data.slug ?? featuredAlbum.id}/`}
+                  variant="primary"
+                  icon="arrow-right"
+                >
+                  View Album
+                </ButtonLink>
+              </div>
+            </div>
+          </article>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- MEDIA-S03 — Photo Album Collection -->
+  {
+    albums.length > 0 && (
+      <AlbumCollection
+        id="photo-albums"
+        dataSection="media-s03"
+        entries={albums}
+        surface={featuredAlbum ? 'ivory' : 'white'}
+      />
+    )
+  }
+
+  <!-- MEDIA-S04 — Featured Videos -->
+  {
+    videoList.length > 0 && (
+      <VideoList
+        id="videos"
+        dataSection="media-s04"
+        entries={videoList}
+        eyebrow="Recorded Talks"
+        title="Featured Videos"
+        surface={albums.length > 0 || featuredAlbum ? 'white' : 'ivory'}
+        columns={1}
+      />
+    )
+  }
+
+  <!-- MEDIA-S05 — Latest News & Updates -->
+  {
+    newsList.length > 0 && (
+      <NewsList
+        id="news-updates"
+        dataSection="media-s05"
+        entries={newsList}
+        eyebrow="Dispatches"
+        title="News & Updates"
+        surface={videoList.length > 0 ? 'ivory' : albums.length > 0 ? 'white' : 'ivory'}
+      />
+    )
+  }
+
+  <!-- MEDIA-S06 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta id="media-s06" dataSection="media-s06" surface="ivory" href={contactCtaHref} />
+    )
+  }
+</BaseLayout>

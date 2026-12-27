@@ -1,0 +1,219 @@
+---
+import Icon from './Icon.astro';
+import type { ResolvedNavItem } from '../lib/navigation';
+
+interface Props {
+  items: ResolvedNavItem[];
+}
+
+const { items } = Astro.props;
+
+const linkBase =
+  'type-nav inline-flex min-h-11 items-center border-b-2 pb-0.5 transition-colors duration-150 ease-out';
+---
+
+<nav aria-label="Primary" class="hidden lg:flex lg:items-center" data-desktop-nav>
+  <ul class="flex items-center gap-7">
+    {
+      items.map((item) => (
+        <li
+          class="relative"
+          data-nav-group={item.children.length > 0 ? item.id : undefined}
+        >
+          {item.children.length > 0 ? (
+            <div class="flex items-center gap-0.5">
+              {item.href ? (
+                <a
+                  href={item.href}
+                  aria-current={item.active ? 'page' : undefined}
+                  class:list={[
+                    linkBase,
+                    item.active
+                      ? 'border-gold text-navy'
+                      : 'border-transparent text-secondary hover:text-navy',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <span class="type-nav inline-flex min-h-11 items-center border-b-2 border-transparent pb-0.5 text-secondary">
+                  {item.label}
+                </span>
+              )}
+              <button
+                type="button"
+                data-dropdown-toggle
+                aria-expanded="false"
+                aria-controls={`desktop-submenu-${item.id}`}
+                aria-label={`${item.label} submenu`}
+                class="inline-flex h-11 w-7 items-center justify-center rounded-[var(--radius-btn)] text-navy-light transition-colors duration-150 ease-out hover:bg-ivory-dark"
+              >
+                <Icon name="chevron-down" class="h-4 w-4" />
+              </button>
+            </div>
+          ) : item.href ? (
+            <a
+              href={item.href}
+              aria-current={item.active ? 'page' : undefined}
+              class:list={[
+                linkBase,
+                item.active
+                  ? 'border-gold text-navy'
+                  : 'border-transparent text-secondary hover:text-navy',
+              ]}
+            >
+              {item.label}
+            </a>
+          ) : (
+            <span class="type-nav inline-flex min-h-11 items-center border-b-2 border-transparent pb-0.5 text-secondary">
+              {item.label}
+            </span>
+          )}
+
+          {item.children.length > 0 && (
+            <ul
+              id={`desktop-submenu-${item.id}`}
+              data-dropdown-menu
+              hidden
+              class="absolute top-full left-0 z-50 mt-1 min-w-[260px] border border-line bg-white py-2 shadow-[0_8px_24px_rgba(13,27,45,0.08)]"
+            >
+              {item.children.map((child) => (
+                <li>
+                  <a
+                    href={child.href}
+                    aria-current={child.active ? 'page' : undefined}
+                    class:list={[
+                      'flex min-h-11 items-center gap-3 px-5 font-body text-sm transition-colors duration-150 ease-out hover:bg-ivory',
+                      child.active ? 'text-navy' : 'text-charcoal hover:text-navy',
+                    ]}
+                  >
+                    <span>{child.label}</span>
+                    {child.active && (
+                      <span class="type-eyebrow ml-auto text-gold-dark">Current</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  function initDesktopNav(): void {
+    const nav = document.querySelector<HTMLElement>('[data-desktop-nav]');
+    if (!nav) return;
+
+    const groups = Array.from(nav.querySelectorAll<HTMLElement>('[data-nav-group]'));
+
+    function setOpen(group: HTMLElement, open: boolean): void {
+      const button = group.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+      const menu = group.querySelector<HTMLElement>('[data-dropdown-menu]');
+      if (!button || !menu) return;
+      button.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      group.toggleAttribute('data-open', open);
+    }
+
+    function closeAll(except?: HTMLElement): void {
+      for (const group of groups) {
+        if (group !== except) setOpen(group, false);
+      }
+    }
+
+    function isOpen(group: HTMLElement): boolean {
+      const button = group.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+      return button?.getAttribute('aria-expanded') === 'true';
+    }
+
+    for (const group of groups) {
+      const button = group.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+      const menu = group.querySelector<HTMLElement>('[data-dropdown-menu]');
+      if (!button || !menu) continue;
+
+      button.addEventListener('click', () => {
+        const next = !isOpen(group);
+        closeAll(group);
+        setOpen(group, next);
+        if (next) {
+          menu.querySelector<HTMLElement>('a')?.focus();
+        }
+      });
+
+      group.addEventListener('mouseenter', () => {
+        closeAll(group);
+        setOpen(group, true);
+      });
+
+      group.addEventListener('mouseleave', () => {
+        // Do not close while a control inside the group still has focus.
+        if (!group.contains(document.activeElement)) setOpen(group, false);
+      });
+
+      group.addEventListener('keydown', (event) => {
+        const key = event.key;
+
+        if (key === 'Escape') {
+          if (isOpen(group)) {
+            event.stopPropagation();
+            setOpen(group, false);
+            button.focus();
+          }
+          return;
+        }
+
+        if (key === 'ArrowDown') {
+          event.preventDefault();
+          closeAll(group);
+          setOpen(group, true);
+          const first = menu.querySelector<HTMLElement>('a');
+          if (first) {
+            first.focus();
+          } else {
+            button.focus();
+          }
+          return;
+        }
+
+        if (menu.contains(document.activeElement)) {
+          const links = Array.from(menu.querySelectorAll<HTMLElement>('a'));
+          const index = links.indexOf(document.activeElement as HTMLElement);
+
+          if (key === 'ArrowUp') {
+            event.preventDefault();
+            if (index <= 0) {
+              button.focus();
+            } else {
+              links[index - 1]?.focus();
+            }
+          } else if (key === 'ArrowDown') {
+            event.preventDefault();
+            const next = links[index + 1];
+            if (next) next.focus();
+          } else if (key === 'Home') {
+            event.preventDefault();
+            links[0]?.focus();
+          } else if (key === 'End') {
+            event.preventDefault();
+            links[links.length - 1]?.focus();
+          }
+        }
+      });
+
+      group.addEventListener('focusout', (event) => {
+        const next = (event as FocusEvent).relatedTarget as Node | null;
+        if (!next || !group.contains(next)) setOpen(group, false);
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null;
+      if (target && !nav.contains(target)) closeAll();
+    });
+  }
+
+  initDesktopNav();
+</script>

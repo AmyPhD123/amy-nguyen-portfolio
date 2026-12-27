@@ -1,0 +1,26 @@
+---
+interface Props {
+  label: string;
+  tone?: 'neutral' | 'gold' | 'muted' | 'on-dark';
+  class?: string;
+}
+
+const { label, tone = 'neutral', class: className = '' } = Astro.props;
+
+const tones: Record<'neutral' | 'gold' | 'muted' | 'on-dark', string> = {
+  neutral: 'border-line bg-ivory-dark text-navy',
+  gold: 'border-gold-dark bg-white text-gold-dark',
+  muted: 'border-line bg-white text-secondary',
+  'on-dark': 'border-navy-light bg-navy-dark text-gold-light',
+};
+---
+
+<span
+  class:list={[
+    'type-eyebrow inline-flex items-center rounded-[var(--radius-btn)] border px-3 py-1',
+    tones[tone],
+    className,
+  ]}
+>
+  {label}
+</span>

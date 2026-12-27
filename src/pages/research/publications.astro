@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getOptionalDocument,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { sortByYearDesc, publicationTypeLabel, doiHref } from '../../lib/academic';
+
+const publications = sortByYearDesc(await getPublishedEntries('booksPublications'));
+const total = publications.length;
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title="Books & Publications"
+  noindex={!availability.booksPublications}
+  description="Books, edited volumes, chapters, and publication records by Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- PUBLICATIONS-S01 — Page Introduction -->
+  <PageIntro
+    id="publications-s01"
+    dataSection="publications-s01"
+    eyebrow="Authored Works"
+    title="Books & Publications"
+    description="Published books, edited volumes, book chapters, and verified bibliographic records."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Research' },
+      { label: 'Books & Publications' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- PUBLICATIONS-S02 — Publication Collection -->
+  <Section
+    id="publications-s02"
+    dataSection="publications-s02"
+    surface="white"
+    bordered
+    label="Publication Record"
+  >
+    <div class="flex flex-col gap-10">
+      <SectionHeading eyebrow="Publication Record" title="Published Works" as="h2">
+        <span slot="action" class="type-small text-secondary tabular-nums">
+          {total} {total === 1 ? 'Entry' : 'Entries'}
+        </span>
+      </SectionHeading>
+
+      {
+        total === 0 ? (
+          <EmptyState
+            title="No publications published yet"
+            description="Books, edited volumes, and chapters will appear here once they are published."
+          />
+        ) : (
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {publications.map((entry) => {
+              const pdfHref = getOptionalDocument(entry.data.pdfPath);
+              const externalHref = entry.data.externalSource ?? entry.data.externalUrl ?? null;
+              const meta = [
+                entry.data.authors.join(', '),
+                entry.data.year ? String(entry.data.year) : '',
+                entry.data.publisher ?? '',
+              ].filter((value) => value.trim().length > 0);
+
+              return (
+                <article
+                  class="grid grid-cols-1 items-start gap-5 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-motion="publication-item"
+                >
+                  {entry.data.image && (
+                    <div class="lg:col-span-3">
+                      <div class="max-w-[220px] border border-line bg-ivory-dark p-3">
+                        <AspectImage
+                          src={entry.data.image}
+                          alt={entry.data.imageAlt ?? entry.data.title}
+                          ratio="2/3"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    class:list={[
+                      'flex max-w-[var(--reading-max)] flex-col gap-3',
+                      entry.data.image ? 'lg:col-span-9' : 'lg:col-span-12',
+                    ]}
+                  >
+                    <span class="type-eyebrow text-gold-dark">
+                      {publicationTypeLabel[entry.data.publicationType] ?? 'Publication'}
+                    </span>
+                    <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                    {meta.length > 0 && (
+                      <p class="type-small text-secondary">{meta.join(' · ')}</p>
+                    )}
+
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">
+                        {entry.data.description}
+                      </p>
+                    )}
+
+                    {(entry.data.isbn || entry.data.doi) && (
+                      <p class="type-small text-secondary">
+                        {entry.data.isbn && <span>ISBN: {entry.data.isbn}</span>}
+                        {entry.data.isbn && entry.data.doi && (
+                          <span aria-hidden="true"> · </span>
+                        )}
+                        {entry.data.doi && <span>DOI: {entry.data.doi}</span>}
+                      </p>
+                    )}
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {externalHref && (
+                        <a
+                          href={externalHref}
+                          class={linkActionClass}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>View Publication</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                      {entry.data.doi && (
+                        <a
+                          href={doiHref(entry.data.doi)}
+                          class={linkActionClass}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>DOI</span>
+                          <Icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                      )}
+                      {pdfHref && (
+                        <a href={pdfHref} class={linkActionClass}>
+                          <Icon name="file-down" class="h-4 w-4" />
+                          <span>PDF</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- PUBLICATIONS-S03 — Related Academic Resources -->
+  <RelatedResources
+    id="publications-s03"
+    dataSection="publications-s03"
+    exclude={['/research/publications/']}
+    surface="ivory"
+  />
+
+  <!-- PUBLICATIONS-S04 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="publications-s04"
+        dataSection="publications-s04"
+        surface="white"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

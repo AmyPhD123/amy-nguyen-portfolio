@@ -1,0 +1,48 @@
+---
+import Section from './Section.astro';
+import EditorialDivider from './EditorialDivider.astro';
+import ButtonLink from './ButtonLink.astro';
+import { getContactPageHref } from '../lib/navigation';
+
+interface Props {
+  id?: string;
+  heading?: string;
+  description?: string;
+  buttonLabel?: string;
+  href?: string | null;
+  surface?: 'ivory' | 'white';
+  dataSection?: string;
+}
+
+const {
+  id,
+  heading = "Let's Connect",
+  description = 'Open to academic conversations, research collaboration, and meaningful professional connections.',
+  buttonLabel = 'Contact Amy Nguyen',
+  surface = 'ivory',
+  dataSection,
+} = Astro.props;
+
+const href = Astro.props.href === undefined ? getContactPageHref() : Astro.props.href;
+---
+
+<Section id={id} surface={surface} label="Contact" dataSection={dataSection}>
+  <div class="flex flex-col items-center gap-5 text-center">
+    <EditorialDivider variant="short" class="mb-1" />
+    <h2 class="type-h1 text-navy text-balance">{heading}</h2>
+    <p class="type-body-lg max-w-[600px] text-pretty text-charcoal">{description}</p>
+    {
+      href ? (
+        <div class="pt-2">
+          <ButtonLink href={href} variant="primary" icon="mail" iconPosition="left">
+            {buttonLabel}
+          </ButtonLink>
+        </div>
+      ) : (
+        <p role="status" class="type-small text-secondary pt-2">
+          The Contact page is not published yet. It will appear here once it is ready.
+        </p>
+      )
+    }
+  </div>
+</Section>

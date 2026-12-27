@@ -1,0 +1,362 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import EditorialChapter from '../components/EditorialChapter.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import AspectImage from '../components/AspectImage.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import RelatedResources from '../components/RelatedResources.astro';
+import ContactCta from '../components/ContactCta.astro';
+import {
+  getAbout,
+  getProfile,
+  getPublishedEntries,
+  getOrderedPublished,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../lib/content';
+import {
+  isRouteAvailable,
+  getContactPageHref,
+  resolveHref,
+} from '../lib/navigation';
+import {
+  academicStatusLabel,
+  academicStatusTone,
+  formatEducationPeriod,
+  sortEducationDesc,
+} from '../lib/academic';
+
+/* ------------------------------------------------------------------
+   Content
+------------------------------------------------------------------ */
+
+const about = await getAbout();
+const profile = await getProfile();
+const educationEntries = sortEducationDesc(await getPublishedEntries('education'));
+const researchInterests = await getOrderedPublished('researchInterests');
+const availability = await getContentAvailability();
+const contactLinks = await getVerifiedContactLinks();
+
+/* ------------------------------------------------------------------
+   Derived values
+------------------------------------------------------------------ */
+
+const introParagraphs = (about?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const portrait = about?.image
+  ? { src: about.image, alt: about.imageAlt ?? 'Amy Nguyen' }
+  : null;
+const hasPortrait = portrait !== null;
+
+const biography = about?.biography;
+const biographyParagraphs = (biography?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const biographyMedia = biography?.image
+  ? {
+      src: biography.image,
+      alt: biography.imageAlt ?? 'Amy Nguyen',
+      caption: biography.imageCaption,
+      label: biography.imageLabel,
+    }
+  : null;
+const showBiography = Boolean(biography && (biographyParagraphs.length > 0 || biographyMedia));
+
+const journey = about?.journey;
+const journeyParagraphs = (journey?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const journeyMilestones = journey?.milestones ?? [];
+const journeyMedia = journey?.image
+  ? {
+      src: journey.image,
+      alt: journey.imageAlt ?? 'Amy Nguyen',
+      caption: journey.imageCaption,
+      label: journey.imageLabel,
+    }
+  : null;
+const showJourney = Boolean(
+  journey && (journeyParagraphs.length > 0 || journeyMilestones.length > 0 || journeyMedia),
+);
+
+const transition = about?.researchTransition;
+const transitionParagraphs = (transition?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const showTransition = Boolean(transition && transitionParagraphs.length > 0);
+const featuredThemes = researchInterests.slice(0, 3);
+const researchHref = isRouteAvailable('/research/interests/', availability)
+  ? resolveHref('/research/interests/')
+  : null;
+
+const philosophy = about?.philosophy;
+const pillars = philosophy?.pillars ?? [];
+const showPhilosophy = pillars.length > 0;
+
+const educationHref = isRouteAvailable('/education/', availability)
+  ? resolveHref('/education/')
+  : null;
+const showEducation = educationEntries.length > 0;
+
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+---
+
+<BaseLayout
+  title="About"
+  description="About Amy Nguyen (Thi Tra My Nguyen) — biography, professional journey, research direction, and professional philosophy."
+>
+  <!-- ABOUT-S01 — Introduction & Portrait -->
+  <PageIntro
+    id="about-s01"
+    dataSection="about-s01"
+    eyebrow={about?.eyebrow ?? 'About Me'}
+    title={profile?.name ?? 'Amy Nguyen'}
+    subtitle={profile?.academicName}
+    breadcrumbs={[{ label: 'Home', path: '/' }, { label: 'About' }]}
+    surface="ivory"
+    hasAside={hasPortrait}
+  >
+    {
+      profile && (
+        <div class="flex flex-col gap-3">
+          <p class="type-body text-secondary">{profile.roles.join(' · ')}</p>
+          <p class="type-body-lg border-l-2 border-gold pl-4 font-display italic text-navy">
+            {profile.tagline}
+          </p>
+        </div>
+      )
+    }
+    {
+      introParagraphs.map((paragraph) => (
+        <p class="type-body-lg text-pretty text-charcoal">{paragraph}</p>
+      ))
+    }
+
+    {
+      portrait && (
+        <figure
+          slot="aside"
+          class="border border-line bg-ivory-dark p-4"
+          data-motion="about-portrait"
+        >
+          <AspectImage src={portrait.src} alt={portrait.alt} ratio="3/4" loading="eager" />
+          <figcaption class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <span class="type-small text-secondary">
+              {profile?.name ?? 'Amy Nguyen'}
+              {profile?.academicName ? ` (${profile.academicName})` : ''}
+            </span>
+            <span class="type-eyebrow text-navy-light">Editorial Portrait</span>
+          </figcaption>
+        </figure>
+      )
+    }
+  </PageIntro>
+
+  <!-- ABOUT-S02 — Personal Biography -->
+  {
+    showBiography && biography && (
+      <EditorialChapter
+        id="about-s02"
+        dataSection="about-s02"
+        eyebrow={biography.eyebrow ?? 'Personal Biography'}
+        title={biography.title ?? 'A Life in Education'}
+        paragraphs={biographyParagraphs}
+        media={biographyMedia}
+        mediaSide="left"
+        mediaRatio="4/5"
+        surface="white"
+        stickyMedia
+      />
+    )
+  }
+
+  <!-- ABOUT-S03 — Professional Journey -->
+  {
+    showJourney && journey && (
+      <EditorialChapter
+        id="about-s03"
+        dataSection="about-s03"
+        eyebrow={journey.eyebrow ?? 'Professional Journey'}
+        title={journey.title ?? 'A Narrative of Practice & Stewardship'}
+        paragraphs={journeyParagraphs}
+        media={journeyMedia}
+        mediaSide="left"
+        mediaRatio="4/3"
+        surface="ivory"
+        stickyMedia
+      >
+        {journeyMilestones.length > 0 && (
+          <ol class="flex flex-col gap-6" data-motion="journey-milestones">
+            {journeyMilestones.map((milestone) => (
+              <li class="flex flex-col gap-1 border-t border-line pt-4 first:border-t-0 first:pt-0">
+                {milestone.label && (
+                  <span class="type-eyebrow text-gold-dark">{milestone.label}</span>
+                )}
+                <h3 class="type-h4 text-navy">{milestone.title}</h3>
+                {milestone.description && (
+                  <p class="type-small text-pretty text-charcoal">{milestone.description}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </EditorialChapter>
+    )
+  }
+
+  <!-- ABOUT-S04 — From Practice to Research (Deep Navy Editorial Section) -->
+  {
+    showTransition && transition && (
+      <EditorialChapter
+        id="about-s04"
+        dataSection="about-s04"
+        eyebrow={transition.eyebrow ?? 'From Practice to Research'}
+        title={transition.title ?? 'From Practice to Research'}
+        paragraphs={transitionParagraphs}
+        surface="navy"
+        bordered={false}
+        class="border-y border-navy-dark"
+      >
+        {featuredThemes.length > 0 && (
+          <div class="grid grid-cols-1 gap-6 border-t border-navy-light pt-6 sm:grid-cols-3">
+            {featuredThemes.map((theme) => (
+              <div class="flex flex-col gap-1 border-t border-gold-light pt-4">
+                <h3 class="type-h4 text-white text-balance">{theme.data.title}</h3>
+                {theme.data.description && (
+                  <p class="type-small text-pretty text-ivory-dark">
+                    {theme.data.description}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {researchHref && (
+          <div>
+            <ButtonLink href="/research/interests/" variant="on-dark" icon="arrow-right">
+              {transition.ctaLabel ?? 'Explore Research Interests'}
+            </ButtonLink>
+          </div>
+        )}
+      </EditorialChapter>
+    )
+  }
+
+  <!-- ABOUT-S05 — Professional Philosophy -->
+  {
+    showPhilosophy && philosophy && (
+      <Section
+        id="about-s05"
+        dataSection="about-s05"
+        surface="white"
+        bordered
+        label="Professional Philosophy"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow={philosophy.eyebrow ?? 'Principles & Purpose'}
+            title={philosophy.title ?? 'Professional Philosophy'}
+            as="h2"
+          />
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((pillar, index) => (
+              <article
+                class="flex flex-col gap-2 border-t border-gold pt-5"
+                data-motion="philosophy-pillar"
+              >
+                <span class="type-eyebrow text-navy-light">
+                  {pillar.label ?? `Pillar ${String(index + 1).padStart(2, '0')}`}
+                </span>
+                <h3 class="type-h4 text-navy">{pillar.title}</h3>
+                {pillar.description && (
+                  <p class="type-small text-pretty text-charcoal">{pillar.description}</p>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ABOUT-S06 — Education & Academic Background -->
+  {
+    showEducation && (
+      <Section
+        id="about-s06"
+        dataSection="about-s06"
+        surface="ivory"
+        bordered
+        label="Education and Academic Background"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Education & Academic Background"
+            title="Academic Background"
+            as="h2"
+          >
+            {educationHref && (
+              <ButtonLink
+                slot="action"
+                href="/education/"
+                variant="quiet"
+                icon="arrow-right"
+              >
+                View Education
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {educationEntries.slice(0, 4).map((entry) => (
+              <article
+                class="grid grid-cols-1 gap-3 py-6 lg:grid-cols-12 lg:gap-6"
+                data-motion="about-education-item"
+              >
+                <div class="flex flex-col gap-2 lg:col-span-4">
+                  <StatusBadge
+                    label={
+                      academicStatusLabel[entry.data.academicStatus] ??
+                      entry.data.academicStatus
+                    }
+                    tone={academicStatusTone[entry.data.academicStatus] ?? 'neutral'}
+                    class="w-fit"
+                  />
+                  <span class="type-small text-secondary tabular-nums">
+                    {formatEducationPeriod(entry.data)}
+                  </span>
+                </div>
+                <div class="flex max-w-[var(--reading-max)] flex-col gap-1 lg:col-span-8">
+                  <h3 class="type-h4 text-navy">{entry.data.program}</h3>
+                  <p class="type-small text-charcoal">
+                    {entry.data.fieldOfStudy}
+                    <span class="text-gold-dark" aria-hidden="true"> · </span>
+                    {entry.data.institution}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- ABOUT-S07 — Related Academic Resources -->
+  <RelatedResources
+    id="about-s07"
+    dataSection="about-s07"
+    exclude={['/about/']}
+    surface="white"
+  />
+
+  <!-- ABOUT-S08 — Contact CTA (global footer renders in BaseLayout) -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="about-s08"
+        dataSection="about-s08"
+        surface="ivory"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

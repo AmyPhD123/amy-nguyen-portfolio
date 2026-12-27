@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ButtonLink from '../../components/ButtonLink.astro';
+import ResearchWritingCollection from '../../components/ResearchWritingCollection.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getOrderedPublished,
+  getFeatured,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import {
+  isRouteAvailable,
+  getContactPageHref,
+} from '../../lib/navigation';
+import { sortResearchWritingDesc } from '../../lib/academic';
+
+const writingEntries = sortResearchWritingDesc(await getPublishedEntries('researchWriting'));
+const interestEntries = await getOrderedPublished('researchInterests');
+const directionThemes = (getFeatured(interestEntries).length > 0
+  ? getFeatured(interestEntries)
+  : interestEntries
+).slice(0, 3);
+
+const availability = await getContentAvailability();
+const interestsHref = isRouteAvailable('/research/interests/', availability)
+  ? '/research/interests/'
+  : null;
+
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+---
+
+<BaseLayout
+  title="Research & Writing"
+  noindex={!availability.researchWriting}
+  description="Academic work collection: theses, course papers, methodological reflections, and scholarly writing by Amy Nguyen."
+>
+  <!-- WRITING-S01 — Page Introduction -->
+  <PageIntro
+    id="research-writing-s01"
+    dataSection="research-writing-s01"
+    eyebrow="Academic Work"
+    title="Research & Writing"
+    description="An indexed archive of theses, course papers, methodological reflections, and scholarly writing."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Research' },
+      { label: 'Research & Writing' },
+    ]}
+    surface="ivory"
+    hasAside
+  >
+    <aside
+      slot="aside"
+      class="flex flex-col gap-2 border border-line bg-white p-6"
+      aria-label="Editorial standard"
+    >
+      <span class="type-eyebrow text-gold-dark">Editorial Standard</span>
+      <h2 class="type-h4 text-navy">Content Type &amp; Status</h2>
+      <p class="type-small text-pretty text-charcoal">
+        Each entry separates content type from scholarly publication status. Optional PDF and
+        source links appear only when they are available.
+      </p>
+    </aside>
+  </PageIntro>
+
+  <!-- WRITING-S02 — Research Direction (optional, from published Research Interests) -->
+  {
+    directionThemes.length > 0 && (
+      <Section
+        id="research-writing-s02"
+        dataSection="research-writing-s02"
+        surface="white"
+        bordered
+        label="Research Direction"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Emerging Inquiry" title="Research Direction" as="h2">
+            {interestsHref && (
+              <ButtonLink
+                slot="action"
+                href="/research/interests/"
+                variant="quiet"
+                icon="arrow-right"
+              >
+                Explore Research Interests
+              </ButtonLink>
+            )}
+          </SectionHeading>
+
+          <div class="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-3">
+            {directionThemes.map((theme, index) => (
+              <article
+                class="flex flex-col gap-2 border-t border-gold pt-5"
+                data-motion="direction-theme"
+              >
+                <span class="type-eyebrow text-navy-light">
+                  Theme {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 class="type-h4 text-navy text-balance">{theme.data.title}</h3>
+                {theme.data.description && (
+                  <p class="type-small text-pretty text-charcoal">
+                    {theme.data.description}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- WRITING-S03 — Academic Work Collection (reusable filtered collection template) -->
+  <ResearchWritingCollection
+    id="research-writing-s03"
+    dataSection="research-writing-s03"
+    entries={writingEntries}
+    eyebrow="Scholarly Archive"
+    title="Academic Work Collection"
+    surface={directionThemes.length > 0 ? 'ivory' : 'white'}
+  />
+
+  <!-- WRITING-S04 — Related Academic Resources -->
+  <RelatedResources
+    id="research-writing-s04"
+    dataSection="research-writing-s04"
+    exclude={['/research/writing/']}
+    surface="white"
+  />
+
+  <!-- WRITING-S05 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta
+        id="research-writing-s05"
+        dataSection="research-writing-s05"
+        surface="ivory"
+        href={contactCtaHref}
+      />
+    )
+  }
+</BaseLayout>

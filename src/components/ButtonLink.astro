@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import { resolveHref } from '../lib/navigation';
+
+type Variant = 'primary' | 'secondary' | 'quiet' | 'on-dark';
+type IconName = 'arrow-right' | 'download' | 'file-down' | 'mail' | 'eye';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: Variant;
+  icon?: IconName;
+  iconPosition?: 'left' | 'right';
+  fullWidth?: boolean;
+  download?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  icon,
+  iconPosition = 'right',
+  fullWidth = false,
+  download = false,
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const base =
+  'type-button inline-flex min-h-11 items-center justify-center gap-2 transition-colors duration-150 ease-out';
+
+const variants: Record<Variant, string> = {
+  primary:
+    'rounded-[var(--radius-btn)] border border-navy bg-navy px-6 py-3 text-white hover:border-navy-light hover:bg-navy-light',
+  secondary:
+    'rounded-[var(--radius-btn)] border border-navy bg-transparent px-6 py-3 text-navy hover:bg-navy hover:text-white',
+  quiet: 'rounded-none border-b border-gold px-0 py-0 text-navy hover:text-gold-dark',
+  'on-dark':
+    'rounded-[var(--radius-btn)] border border-gold-light bg-transparent px-6 py-3 text-white hover:bg-gold-light hover:text-navy',
+};
+
+const classes = [base, variants[variant], fullWidth && 'w-full', className];
+
+const resolvedHref = href ? resolveHref(href) : undefined;
+const isExternal = resolvedHref ? /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(resolvedHref) : false;
+const opensNewTab = resolvedHref ? /^https?:\/\//i.test(resolvedHref) : false;
+---
+
+{
+  href ? (
+    <a
+      href={resolvedHref}
+      class:list={classes}
+      aria-label={ariaLabel}
+      download={download ? '' : undefined}
+      target={opensNewTab ? '_blank' : undefined}
+      rel={opensNewTab ? 'noopener noreferrer' : undefined}
+    >
+      {icon && iconPosition === 'left' && <Icon name={icon} class="h-4 w-4 shrink-0" />}
+      <span><slot /></span>
+      {icon && iconPosition === 'right' && <Icon name={icon} class="h-4 w-4 shrink-0" />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} aria-label={ariaLabel}>
+      {icon && iconPosition === 'left' && <Icon name={icon} class="h-4 w-4 shrink-0" />}
+      <span><slot /></span>
+      {icon && iconPosition === 'right' && <Icon name={icon} class="h-4 w-4 shrink-0" />}
+    </button>
+  )
+}

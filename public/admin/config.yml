@@ -1,0 +1,727 @@
+# Decap CMS configuration
+# Backend: Decap Turbo Free, turbo-github backend.
+# Docs: https://decapcms.org/docs/turbo-connecting-a-site/
+#
+# SETUP PLACEHOLDERS (not finalized yet — see docs/cms-setup.md):
+#   1. turbo_site_id below: replace REPLACE_WITH_TURBO_SITE_ID with the UUID
+#      shown on the Turbo site Overview tab.
+#   2. Register this admin page URL as an Admin interface URL in Turbo.
+#      Example production URL: https://<owner>.github.io/<repo>/admin/
+#      Example local URL:      http://localhost:4321/admin/
+#   3. Create the Turbo site with:
+#        Repo:        <owner>/<repo>       (set in Turbo, not in this file)
+#        Branch:      main
+#        Config path: public/admin/config.yml  (copied to admin/config.yml in the build)
+#   `repo` is intentionally omitted: the turbo-github backend ignores it.
+#
+# Publishing workflow (editorial_workflow):
+#   - The CMS editorial workflow state (Draft / In review / Ready) is stored in
+#     Turbo/Decap branch + pull request state. It is NOT website visibility.
+#   - Website visibility is the entry field `status` (draft | published). Only
+#     `published` entries render on the public site.
+#   - Scholarly publication status is the separate `scholarlyStatus` field in
+#     Research & Writing. It is NOT website visibility.
+#   - CMS "Publish" does NOT change `status`. An editor must set
+#     `status: published` before the entry can appear on the website.
+#   - Drafts and the editorial workflow are not privacy mechanisms. Never
+#     store confidential material in this repository.
+
+backend:
+  name: turbo-github
+  turbo_site_id: REPLACE_WITH_TURBO_SITE_ID
+  branch: main
+
+# Editorial workflow (pull requests / branches) for the Turbo backend.
+publish_mode: editorial_workflow
+
+# Media: images go to public/images/uploads and are saved as /images/uploads/...
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+# Safe ASCII filenames for new entries. Existing filenames stay unchanged.
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # ------------------------------------------------------------------
+  # Markdown collections (src/content/<folder>/*.md)
+  # ------------------------------------------------------------------
+
+  - name: education
+    label: Education
+    label_singular: Education Entry
+    folder: src/content/education
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this education entry.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Institution, name: institution, widget: string }
+      - { label: Program, name: program, widget: string }
+      - { label: Field of Study, name: fieldOfStudy, widget: string }
+      - { label: Start Date, name: startDate, widget: string, hint: 'Free text, for example 2019 or Sep 2019.' }
+      - { label: End Date, name: endDate, widget: string, required: false, hint: 'Leave empty if still in progress.' }
+      - label: Academic Status
+        name: academicStatus
+        widget: select
+        options:
+          - { label: Completed, value: completed }
+          - { label: In Progress, value: in-progress }
+          - { label: 'Not Completed — No Degree Awarded', value: not-completed }
+        hint: 'Choose Completed only when the degree was awarded. Choose Not Completed — No Degree Awarded when study stopped without a degree.'
+      - { label: Location, name: location, widget: string, required: false }
+      - { label: GPA, name: gpa, widget: string, required: false }
+      - { label: Achievements, name: achievements, widget: list, field: { label: Achievement, name: item, widget: string }, default: [], required: false }
+      - label: Thesis
+        name: thesis
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: Thesis Title, name: title, widget: string }
+          - { label: Description, name: description, widget: text, required: false }
+          - { label: Year, name: year, widget: number, value_type: int, required: false }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
+
+  - name: professional-experience
+    label: Professional Experience
+    label_singular: Experience Entry
+    folder: src/content/professional-experience
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this role.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Organization, name: organization, widget: string }
+      - { label: Role, name: role, widget: string }
+      - { label: Location, name: location, widget: string, required: false }
+      - { label: Start Date, name: startDate, widget: string, hint: 'Free text, for example 2021 or Mar 2021.' }
+      - { label: End Date, name: endDate, widget: string, required: false, hint: 'Leave empty if current.' }
+      - { label: Responsibilities, name: responsibilities, widget: list, field: { label: Responsibility, name: item, widget: string }, default: [], required: false }
+      - { label: Contributions, name: contributions, widget: list, field: { label: Contribution, name: item, widget: string }, default: [], required: false }
+      - { label: Achievements, name: achievements, widget: list, field: { label: Achievement, name: item, widget: string }, required: false }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
+
+  - name: leadership-impact
+    label: Leadership & Impact
+    label_singular: Leadership Entry
+    folder: src/content/leadership-impact
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this entry.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Organization, name: organization, widget: string, required: false }
+      - { label: Role, name: role, widget: string, required: false }
+      - { label: Location, name: location, widget: string, required: false }
+      - { label: Start Date, name: startDate, widget: string, required: false, hint: 'Free text, for example 2022.' }
+      - { label: End Date, name: endDate, widget: string, required: false, hint: 'Leave empty if current.' }
+      - { label: Highlights, name: highlights, widget: list, field: { label: Highlight, name: item, widget: string }, default: [], required: false }
+      - label: Metrics
+        name: metrics
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.value}} — {{fields.label}}'
+        fields:
+          - { label: Value, name: value, widget: string, hint: 'For example 250+ or 98%.' }
+          - { label: Label, name: label, widget: string }
+          - { label: Note, name: note, widget: string, required: false }
+      - label: Gallery
+        name: gallery
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.alt}}'
+        fields:
+          - { label: Image, name: src, widget: image }
+          - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
+
+  - name: research-interests
+    label: Research Interests
+    label_singular: Research Interest
+    folder: src/content/research-interests
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this research interest.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Main text for this research interest.' }
+
+  - name: research-writing
+    label: Research & Writing
+    label_singular: Research & Writing Entry
+    folder: src/content/research-writing
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Title of the work.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Website visibility only. This is NOT the scholarly publication status. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Author, name: author, widget: string, hint: 'Author name as it should be shown.' }
+      - { label: Year, name: year, widget: number, value_type: int, required: false }
+      - label: Content Type
+        name: contentType
+        widget: select
+        options:
+          - { label: 'Thesis', value: thesis }
+          - { label: 'Course Paper', value: course-paper }
+          - { label: 'Methodological Reflection', value: methodological-reflection }
+          - { label: 'Working Paper', value: working-paper }
+          - { label: 'Research Article', value: research-article }
+          - { label: Book, value: book }
+        hint: 'Choose the real kind of work. Do not list a course paper, thesis or working paper as a peer-reviewed article.'
+      - label: Scholarly Publication Status
+        name: scholarlyStatus
+        widget: select
+        options:
+          - { label: Published, value: published }
+          - { label: Forthcoming, value: forthcoming }
+          - { label: Under Review, value: under-review }
+          - { label: In Preparation, value: in-preparation }
+          - { label: Working Paper, value: working-paper }
+          - { label: Unpublished, value: unpublished }
+        hint: 'Scholarly publication status only. This is NOT website visibility and NOT CMS workflow state.'
+      - { label: Abstract, name: abstract, widget: text, hint: 'Brief plain-text summary of the work.' }
+      - { label: Keywords, name: keywords, widget: list, field: { label: Keyword, name: item, widget: string }, default: [], required: false }
+      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: DOI, name: doi, widget: string, required: false }
+      - { label: External Source URL, name: externalSource, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
+
+  - name: books-publications
+    label: Books & Publications
+    label_singular: Publication
+    folder: src/content/books-publications
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Title of the book or publication.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - label: Publication Type
+        name: publicationType
+        widget: select
+        default: book
+        options:
+          - { label: Book, value: book }
+          - { label: Edited Volume, value: edited-volume }
+          - { label: Book Chapter, value: book-chapter }
+          - { label: Other, value: other }
+      - { label: Authors, name: authors, widget: list, field: { label: Author, name: item, widget: string }, default: [], required: false }
+      - { label: Year, name: year, widget: number, value_type: int, required: false }
+      - { label: Publisher, name: publisher, widget: string, required: false }
+      - { label: ISBN, name: isbn, widget: string, required: false }
+      - { label: DOI, name: doi, widget: string, required: false }
+      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: External Source URL, name: externalSource, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this publication.' }
+
+  - name: honors-recognition
+    label: Honors & Recognition
+    label_singular: Honor or Recognition
+    folder: src/content/honors-recognition
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this honor.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Issuer, name: issuer, widget: string, required: false, hint: 'Organization that gave the honor or award.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
+
+  - name: photo-albums
+    label: Photo Albums
+    label_singular: Photo Album
+    folder: src/content/photo-albums
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this album.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Album Title, name: albumTitle, widget: string, required: false }
+      - { label: Cover Image, name: coverImage, widget: image, required: false, hint: 'Optional approved public cover photo. Defaults to the first gallery image. Prefer an optimized image with a clear file name.' }
+      - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Location, name: location, widget: string, required: false }
+      - { label: Professional Role, name: professionalRole, widget: string, required: false }
+      - label: Gallery Images
+        name: images
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.alt}}'
+        hint: 'Add approved public photographs in display order. Prefer optimized images with clear file names. Give every image alt text for screen readers. Never upload confidential images.'
+        fields:
+          - { label: Image, name: src, widget: image }
+          - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional album description.' }
+
+  - name: videos
+    label: Videos
+    label_singular: Video
+    folder: src/content/videos
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this video.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Thumbnail, name: thumbnail, widget: image, required: false }
+      - { label: Video URL, name: videoUrl, widget: string, hint: 'Full https:// YouTube or Vimeo video link.' }
+      - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this video.' }
+
+  - name: news-updates
+    label: News & Updates
+    label_singular: News Update
+    folder: src/content/news-updates
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Short heading for this news update.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Main text of this news update.' }
+
+  # ------------------------------------------------------------------
+  # YAML singletons (src/data/*.yaml)
+  # Each file keeps its top-level wrapper key through one object widget.
+  # ------------------------------------------------------------------
+
+  - name: site-settings
+    label: Site Settings
+    files:
+      - name: site
+        label: Site Settings
+        file: src/data/site-settings.yaml
+        fields:
+          - name: site
+            label: Site
+            widget: object
+            fields:
+              - { label: Brand Name, name: brand, widget: string }
+              - { label: Academic Name, name: academicName, widget: string }
+              - { label: Monogram, name: monogram, widget: string, hint: 'Short initials shown as a logo mark.' }
+              - { label: Identity Line, name: identity, widget: string, hint: 'Short roles line, for example Educator · Founder.' }
+              - { label: Roles, name: roles, widget: list, field: { label: Role, name: item, widget: string }, default: [] }
+              - { label: Tagline, name: tagline, widget: string }
+              - { label: Site Description, name: description, widget: text, hint: 'Used for search engines and link previews.' }
+              - { label: Language, name: language, widget: string, default: en, hint: 'Two-letter language code, for example en.' }
+
+  - name: profile
+    label: Personal Profile
+    files:
+      - name: profile
+        label: Personal Profile
+        file: src/data/profile.yaml
+        fields:
+          - name: profile
+            label: Profile
+            widget: object
+            fields:
+              - { label: Brand Name, name: brand, widget: string }
+              - { label: Name, name: name, widget: string }
+              - { label: Academic Name, name: academicName, widget: string }
+              - { label: Monogram, name: monogram, widget: string, hint: 'Short initials shown as a logo mark.' }
+              - { label: Roles, name: roles, widget: list, field: { label: Role, name: item, widget: string }, default: [] }
+              - { label: Tagline, name: tagline, widget: string }
+              - { label: Location, name: location, widget: string, required: false }
+              - { label: Biography, name: biography, widget: text, required: false }
+
+  - name: homepage
+    label: Homepage
+    files:
+      - name: homepage
+        label: Homepage
+        file: src/data/homepage.yaml
+        fields:
+          - name: homepage
+            label: Homepage
+            widget: object
+            fields:
+              - { label: Eyebrow, name: eyebrow, widget: string, hint: 'Small line above the main heading.' }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Subheading, name: subheading, widget: string }
+              - { label: Identity Line, name: identity, widget: string }
+              - { label: Tagline, name: tagline, widget: string }
+              - { label: Intro, name: intro, widget: text, required: false }
+              - { label: Portrait Image, name: portraitImage, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+              - { label: Portrait Alt Text, name: portraitAlt, widget: string, required: false, hint: 'Describe the portrait for screen readers.' }
+              - label: Impact Metrics
+                name: impactMetrics
+                widget: list
+                required: false
+                collapsed: true
+                summary: '{{fields.value}} — {{fields.label}}'
+                fields:
+                  - { label: Value, name: value, widget: string, hint: 'For example 250+ or 98%.' }
+                  - { label: Label, name: label, widget: string }
+                  - { label: Note, name: note, widget: string, required: false }
+              - label: Primary Button
+                name: primaryCta
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Button Text, name: label, widget: string }
+                  - { label: Internal Path, name: path, widget: string, hint: 'Site path, for example /research/interests/.' }
+              - label: Secondary Button
+                name: secondaryCta
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Button Text, name: label, widget: string }
+                  - { label: Internal Path, name: path, widget: string, hint: 'Site path, for example /contact/.' }
+
+  - name: about
+    label: About Me
+    files:
+      - name: about
+        label: About Me
+        file: src/data/about.yaml
+        fields:
+          - name: about
+            label: About
+            widget: object
+            fields:
+              - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+              - { label: Headline, name: headline, widget: string, required: false }
+              - { label: Intro Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
+              - { label: Image, name: image, widget: image, required: false }
+              - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
+              - label: Biography Section
+                name: biography
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+                  - { label: Title, name: title, widget: string, required: false }
+                  - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
+                  - { label: Image, name: image, widget: image, required: false }
+                  - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
+                  - { label: Image Caption, name: imageCaption, widget: string, required: false }
+                  - { label: Image Label, name: imageLabel, widget: string, required: false }
+              - label: Journey Section
+                name: journey
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+                  - { label: Title, name: title, widget: string, required: false }
+                  - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
+                  - { label: Image, name: image, widget: image, required: false }
+                  - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
+                  - { label: Image Caption, name: imageCaption, widget: string, required: false }
+                  - { label: Image Label, name: imageLabel, widget: string, required: false }
+                  - label: Milestones
+                    name: milestones
+                    widget: list
+                    required: false
+                    collapsed: true
+                    summary: '{{fields.title}}'
+                    fields:
+                      - { label: Label, name: label, widget: string, required: false, hint: 'Short date or stage label.' }
+                      - { label: Title, name: title, widget: string }
+                      - { label: Description, name: description, widget: text, required: false }
+              - label: Research Transition Section
+                name: researchTransition
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+                  - { label: Title, name: title, widget: string, required: false }
+                  - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
+                  - { label: Button Text, name: ctaLabel, widget: string, required: false }
+              - label: Philosophy Section
+                name: philosophy
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+                  - { label: Title, name: title, widget: string, required: false }
+                  - label: Pillars
+                    name: pillars
+                    widget: list
+                    required: false
+                    collapsed: true
+                    summary: '{{fields.title}}'
+                    fields:
+                      - { label: Label, name: label, widget: string, required: false }
+                      - { label: Title, name: title, widget: string }
+                      - { label: Description, name: description, widget: text, required: false }
+
+  - name: cv
+    label: Academic CV
+    files:
+      - name: cv
+        label: Academic CV Settings
+        file: src/data/cv.yaml
+        fields:
+          - name: cv
+            label: CV
+            widget: object
+            fields:
+              - { label: Document Title, name: documentTitle, widget: string, hint: 'Title shown for the CV download.' }
+              - { label: CV PDF, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only the approved public CV PDF to public/documents. Use a clear file name. Avoid very large files. Leave empty to hide the download.' }
+              - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+
+  - name: contact
+    label: Contact Information
+    files:
+      - name: contact
+        label: Contact Information
+        file: src/data/contact.yaml
+        fields:
+          - name: contact
+            label: Contact
+            widget: object
+            fields:
+              - { label: Email Address, name: email, widget: string, required: false, hint: 'Public email address. Leave empty if no email should be shown.' }
+              - { label: Phone Number, name: phone, widget: string, required: false, hint: 'Optional public phone number.' }
+              - { label: Location, name: location, widget: string, required: false }
+              - label: Profiles
+                name: profiles
+                widget: list
+                required: false
+                collapsed: true
+                summary: '{{fields.label}}'
+                hint: 'Only profiles marked Verified appear on the public Contact page.'
+                fields:
+                  - { label: Label, name: label, widget: string, hint: 'Platform name, for example LinkedIn.' }
+                  - { label: Profile URL, name: url, widget: string, hint: 'Full https:// link.' }
+                  - { label: Verified, name: verified, widget: boolean, default: false, hint: 'Turn on only when the owner confirmed this profile.' }

@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Timeline from '../components/Timeline.astro';
+import RelatedResources from '../components/RelatedResources.astro';
+import ContactCta from '../components/ContactCta.astro';
+import {
+  getPublishedEntries,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../lib/content';
+import { getContactPageHref } from '../lib/navigation';
+import { sortEducationDesc } from '../lib/academic';
+
+const educationEntries = sortEducationDesc(await getPublishedEntries('education'));
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+const availability = await getContentAvailability();
+---
+
+<BaseLayout
+  title="Education"
+  noindex={!availability.education}
+  description="Academic background and education timeline for Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <!-- EDUCATION-S01 — Page Introduction -->
+  <PageIntro
+    id="education-s01"
+    dataSection="education-s01"
+    eyebrow="Academic Background"
+    title="Education"
+    description="A chronological record of academic study, degrees, and continuing academic status."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'About', path: '/about/' },
+      { label: 'Education' },
+    ]}
+    surface="ivory"
+    hasAside
+  >
+    <aside
+      slot="aside"
+      class="flex flex-col gap-2 border border-line bg-white p-6"
+      aria-label="Record integrity"
+    >
+      <span class="type-eyebrow text-gold-dark">Record Integrity</span>
+      <h2 class="type-h4 text-navy">Academic Status</h2>
+      <p class="type-small text-pretty text-charcoal">
+        Entries appear in reverse chronological order. Academic status distinguishes completed
+        study, study in progress, and study not completed without a degree being awarded.
+      </p>
+    </aside>
+  </PageIntro>
+
+  <!-- EDUCATION-S02 — Academic Journey Timeline -->
+  <Timeline
+    id="education-s02"
+    dataSection="education-s02"
+    variant="education"
+    entries={educationEntries}
+    eyebrow="Chronological Record"
+    title="Academic Journey"
+    surface="white"
+    emptyTitle="No academic records published yet"
+    emptyDescription="Degrees, study periods, and academic status will appear here once they are published."
+  />
+
+  <!-- EDUCATION-S03 — Related Academic Resources -->
+  <RelatedResources
+    id="education-s03"
+    dataSection="education-s03"
+    exclude={['/education/']}
+    surface="ivory"
+  />
+
+  <!-- EDUCATION-S04 — Contact CTA -->
+  {
+    contactCtaHref && (
+      <ContactCta id="education-s04" dataSection="education-s04" surface="white" href={contactCtaHref} />
+    )
+  }
+</BaseLayout>

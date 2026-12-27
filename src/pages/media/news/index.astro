@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import MediaSubNav from '../../../components/MediaSubNav.astro';
+import NewsList from '../../../components/NewsList.astro';
+import {
+  getPublishedEntries,
+  sortByDateDesc,
+  getContentAvailability,
+} from '../../../lib/content';
+
+const news = sortByDateDesc(await getPublishedEntries('newsUpdates'));
+const availability = await getContentAvailability();
+---
+
+<BaseLayout
+  title="News & Updates"
+  noindex={!availability.newsUpdates}
+  description="Professional news, announcements, and updates from Amy Nguyen (Thi Tra My Nguyen)."
+>
+  <PageIntro
+    id="news-s01"
+    dataSection="news-s01"
+    eyebrow="Dispatches"
+    title="News & Updates"
+    description="Announcements, milestones, and notes from academic and professional practice, listed newest first."
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Media', path: '/media/' },
+      { label: 'News & Updates' },
+    ]}
+    surface="ivory"
+  >
+    <MediaSubNav current="news" class="mt-2" />
+  </PageIntro>
+
+  <NewsList
+    id="news-s02"
+    dataSection="news-s02"
+    entries={news}
+    eyebrow="Dispatches"
+    title="All Updates"
+    surface="white"
+  />
+</BaseLayout>

@@ -1,0 +1,317 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import AspectImage from './AspectImage.astro';
+import EmptyState from './EmptyState.astro';
+import { getAlbumCover, sortAlbumsDesc } from '../lib/content';
+import { resolveHref } from '../lib/navigation';
+import { formatLongDate } from '../lib/academic';
+
+interface Props {
+  entries: CollectionEntry<'photoAlbums'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  surface?: 'ivory' | 'white';
+}
+
+const {
+  entries,
+  id,
+  dataSection,
+  eyebrow = 'Documentary Archive',
+  title = 'Photo Album Collection',
+  surface = 'ivory',
+} = Astro.props;
+
+const sorted = sortAlbumsDesc(entries);
+const total = sorted.length;
+
+const albumDate = (entry: CollectionEntry<'photoAlbums'>): Date | undefined =>
+  entry.data.eventDate ?? entry.data.date;
+
+const albumYear = (entry: CollectionEntry<'photoAlbums'>): string => {
+  const date = albumDate(entry);
+  return date instanceof Date && !Number.isNaN(date.getTime()) ? String(date.getFullYear()) : '';
+};
+
+const albumTitle = (entry: CollectionEntry<'photoAlbums'>): string =>
+  entry.data.albumTitle ?? entry.data.title;
+
+const categories = [
+  ...new Set(sorted.map((entry) => entry.data.category).filter((v): v is string => Boolean(v))),
+].sort((a, b) => a.localeCompare(b));
+
+const years = [...new Set(sorted.map(albumYear).filter((value) => value !== ''))].sort(
+  (a, b) => Number(b) - Number(a),
+);
+
+function searchText(entry: CollectionEntry<'photoAlbums'>): string {
+  return [
+    albumTitle(entry),
+    entry.data.description ?? '',
+    entry.data.location ?? '',
+    entry.data.category ?? '',
+    entry.data.professionalRole ?? '',
+    formatLongDate(albumDate(entry)),
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
+const controlClass =
+  'type-small min-h-11 w-full border border-line bg-white px-3 py-2 text-navy focus-visible:outline-2';
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-8" data-album-collection>
+    <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+      <span slot="action" class="type-small text-secondary tabular-nums" data-album-count aria-live="polite">
+        Showing {total} of {total} {total === 1 ? 'album' : 'albums'}
+      </span>
+    </SectionHeading>
+
+    {
+      total === 0 ? (
+        <EmptyState
+          title="No photo albums published yet"
+          description="Documentary photo albums will appear here once verified photographs and captions are published."
+        />
+      ) : (
+        <>
+          <form
+            class="grid grid-cols-1 gap-4 border-y border-line py-5 md:grid-cols-2 lg:grid-cols-12 lg:items-end lg:gap-5"
+            data-album-filters
+            role="search"
+            aria-label="Search and filter photo albums"
+          >
+            <div class="flex flex-col gap-1.5 lg:col-span-4">
+              <label for="album-search" class="type-eyebrow text-secondary">Search Albums</label>
+              <input
+                id="album-search"
+                name="search"
+                type="search"
+                placeholder="Title, location, or description"
+                class={controlClass}
+                data-album-search
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-3">
+              <label for="album-category" class="type-eyebrow text-secondary">Category</label>
+              <select id="album-category" name="category" class={controlClass} data-album-category>
+                <option value="all">All Categories</option>
+                {categories.map((category) => (
+                  <option value={category}>{category}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-2">
+              <label for="album-year" class="type-eyebrow text-secondary">Year</label>
+              <select id="album-year" name="year" class={controlClass} data-album-year>
+                <option value="all">All Years</option>
+                {years.map((year) => (
+                  <option value={year}>{year}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5 lg:col-span-2">
+              <label for="album-sort" class="type-eyebrow text-secondary">Sort By</label>
+              <select id="album-sort" name="sort" class={controlClass} data-album-sort>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-1">
+              <button
+                type="button"
+                class="type-button inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-transparent px-3 py-2 text-navy transition-colors duration-150 ease-out hover:bg-navy hover:text-white lg:w-auto"
+                data-album-reset
+              >
+                Reset
+              </button>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3" data-album-grid>
+            {sorted.map((entry, index) => {
+              const cover = getAlbumCover(entry);
+              const date = albumDate(entry);
+              const dateLabel = date ? formatLongDate(date) : '';
+              const count = entry.data.images.length;
+              const href = resolveHref(`/media/albums/${entry.data.slug ?? entry.id}/`);
+              return (
+                <article
+                  class="flex flex-col gap-4"
+                  data-album-item
+                  data-category={entry.data.category ?? ''}
+                  data-year={albumYear(entry)}
+                  data-title={albumTitle(entry)}
+                  data-date={date && !Number.isNaN(date.getTime()) ? String(date.getTime()) : ''}
+                  data-index={String(index)}
+                  data-search={searchText(entry)}
+                >
+                  <a href={href} class="group flex h-full flex-col gap-4">
+                    {cover && (
+                      <figure class="border border-line bg-ivory-dark p-2">
+                        <AspectImage src={cover.src} alt={cover.alt} ratio="4/3" />
+                      </figure>
+                    )}
+
+                    <div class="flex flex-1 flex-col gap-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        {entry.data.category && (
+                          <span class="type-eyebrow text-navy-light">{entry.data.category}</span>
+                        )}
+                        {dateLabel && (
+                          <span class="type-small text-secondary tabular-nums">{dateLabel}</span>
+                        )}
+                      </div>
+
+                      <h3 class="type-h4 text-navy text-balance transition-colors duration-150 ease-out group-hover:text-navy-light">
+                        {albumTitle(entry)}
+                      </h3>
+
+                      {(entry.data.location || count > 0) && (
+                        <p class="type-small text-secondary">
+                          {entry.data.location}
+                          {entry.data.location && count > 0 && (
+                            <span class="text-gold-dark" aria-hidden="true"> · </span>
+                          )}
+                          {count > 0 && `${count} ${count === 1 ? 'Photograph' : 'Photographs'}`}
+                        </p>
+                      )}
+
+                      {entry.data.description && (
+                        <p class="type-small text-pretty text-charcoal">{entry.data.description}</p>
+                      )}
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+
+          <div
+            class="flex flex-col items-start gap-4 border border-line bg-white p-6 lg:p-8"
+            data-album-empty
+            role="status"
+            hidden
+          >
+            <span class="type-eyebrow text-gold-dark">No Results</span>
+            <h3 class="type-h3 text-navy">No matching albums found</h3>
+            <p class="type-body max-w-[600px] text-charcoal">
+              Try clearing your search query or selecting a broader category and year.
+            </p>
+            <button
+              type="button"
+              class="type-button inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-navy px-6 py-3 text-white transition-colors duration-150 ease-out hover:bg-navy-light"
+              data-album-reset
+            >
+              Reset Filters
+            </button>
+          </div>
+        </>
+      )
+    }
+  </div>
+</Section>
+
+<script>
+  function initAlbumCollection(): void {
+    const root = document.querySelector<HTMLElement>('[data-album-collection]');
+    if (!root) return;
+
+    const grid = root.querySelector<HTMLElement>('[data-album-grid]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-album-item]'));
+    if (!grid || items.length === 0) return;
+
+    const form = root.querySelector<HTMLFormElement>('[data-album-filters]');
+    const search = root.querySelector<HTMLInputElement>('[data-album-search]');
+    const categorySelect = root.querySelector<HTMLSelectElement>('[data-album-category]');
+    const yearSelect = root.querySelector<HTMLSelectElement>('[data-album-year]');
+    const sortSelect = root.querySelector<HTMLSelectElement>('[data-album-sort]');
+    const count = root.querySelector<HTMLElement>('[data-album-count]');
+    const empty = root.querySelector<HTMLElement>('[data-album-empty]');
+
+    const total = items.length;
+    const original = [...items];
+    const originalIndex = new Map<HTMLElement, number>(items.map((item, index) => [item, index]));
+
+    function dateValue(item: HTMLElement): number | null {
+      const raw = item.dataset.date ?? '';
+      if (!raw) return null;
+      const value = Number(raw);
+      return Number.isNaN(value) ? null : value;
+    }
+
+    function apply(): void {
+      const query = (search?.value ?? '').trim().toLowerCase();
+      const category = categorySelect?.value ?? 'all';
+      const year = yearSelect?.value ?? 'all';
+      const sort = sortSelect?.value ?? 'newest';
+
+      const sorted = [...original];
+      sorted.sort((a, b) => {
+        const indexA = originalIndex.get(a) ?? 0;
+        const indexB = originalIndex.get(b) ?? 0;
+
+        if (sort === 'title') {
+          return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+        }
+
+        const dateA = dateValue(a);
+        const dateB = dateValue(b);
+        if (dateA === null && dateB === null) return indexA - indexB;
+        if (dateA === null) return 1;
+        if (dateB === null) return -1;
+        if (dateA !== dateB) return sort === 'oldest' ? dateA - dateB : dateB - dateA;
+        return indexA - indexB;
+      });
+
+      for (const item of sorted) grid.appendChild(item);
+
+      let visible = 0;
+      for (const item of original) {
+        const matchesQuery = query.length === 0 || (item.dataset.search ?? '').includes(query);
+        const matchesCategory = category === 'all' || item.dataset.category === category;
+        const matchesYear = year === 'all' || item.dataset.year === year;
+        const matches = matchesQuery && matchesCategory && matchesYear;
+        item.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      grid.hidden = visible === 0;
+      if (empty) empty.hidden = visible !== 0;
+      if (count) {
+        count.textContent = `Showing ${visible} of ${total} ${total === 1 ? 'album' : 'albums'}`;
+      }
+    }
+
+    function reset(): void {
+      if (search) search.value = '';
+      if (categorySelect) categorySelect.value = 'all';
+      if (yearSelect) yearSelect.value = 'all';
+      if (sortSelect) sortSelect.value = 'newest';
+      apply();
+    }
+
+    form?.addEventListener('submit', (event) => event.preventDefault());
+    form?.addEventListener('input', apply);
+    form?.addEventListener('change', apply);
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-album-reset]')
+      .forEach((button) => button.addEventListener('click', reset));
+
+    apply();
+  }
+
+  initAlbumCollection();
+</script>

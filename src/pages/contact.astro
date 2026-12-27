@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Icon from '../components/Icon.astro';
+import EditorialDivider from '../components/EditorialDivider.astro';
+import {
+  getPublicContact,
+  getProfile,
+  getSiteSettings,
+} from '../lib/content';
+
+const contact = await getPublicContact();
+const profile = await getProfile();
+const settings = await getSiteSettings();
+
+const email = contact?.email ?? null;
+// Only publicly verified profiles are shown. Phone and address are never displayed.
+const verifiedProfiles = (contact?.profiles ?? []).filter((item) => item.verified);
+const hasVerifiedContact = Boolean(email) || verifiedProfiles.length > 0;
+
+const tagline = settings?.tagline ?? profile?.tagline ?? 'Education. Leadership. Research. Impact.';
+const academicName = profile?.academicName ?? settings?.academicName ?? 'Thi Tra My Nguyen';
+const displayName = profile?.name ?? 'Amy Nguyen';
+
+const inquiryAreas = [
+  {
+    title: 'Academic Conversations',
+    description:
+      'Discussions with faculty, doctoral committees, and scholars on educational leadership and institutional governance.',
+  },
+  {
+    title: 'Research Collaboration',
+    description:
+      'Joint inquiry in AI-enabled governance, organizational capacity, and higher education equity.',
+  },
+  {
+    title: 'Professional Inquiries',
+    description: 'Institutional advisory, speaking invitations, and leadership consultations.',
+  },
+  {
+    title: 'Educational Initiatives',
+    description:
+      'Teacher professional development partnerships and community-centered learning programs.',
+  },
+];
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contact Amy Nguyen (Thi Tra My Nguyen) for academic conversations, research collaboration, and professional inquiries."
+>
+  <!-- CONTACT-S01 — Page Introduction -->
+  <PageIntro
+    id="contact-s01"
+    dataSection="contact-s01"
+    eyebrow="Professional Connections"
+    title="Let's Connect"
+    description="Open to academic conversations, research collaboration, and meaningful professional connections."
+    breadcrumbs={[{ label: 'Home', path: '/' }, { label: 'Contact' }]}
+    surface="ivory"
+  />
+
+  <!-- CONTACT-S02 — Contact Information -->
+  <Section
+    id="contact-s02"
+    dataSection="contact-s02"
+    surface="white"
+    bordered
+    label="Contact Information"
+  >
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-6">
+      <div class="flex flex-col gap-6 lg:col-span-5 lg:pr-8">
+        <SectionHeading
+          eyebrow="Areas of Dialogue"
+          title="Inquiries & Collaboration"
+          as="h2"
+        />
+        <div class="flex flex-col">
+          {inquiryAreas.map((area, index) => (
+            <article
+              class:list={[
+                'flex flex-col gap-1.5 py-5',
+                index === inquiryAreas.length - 1
+                  ? 'border-y border-line'
+                  : 'border-t border-line',
+              ]}
+            >
+              <h3 class="type-h4 text-navy">{area.title}</h3>
+              <p class="type-small text-pretty text-secondary">{area.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-8 border border-line bg-ivory p-6 lg:col-span-7 lg:p-8">
+        {
+          email && (
+            <div class="flex flex-col gap-4">
+              <span class="type-eyebrow text-navy-light">Direct Correspondence</span>
+              <h2 class="type-h3 text-navy">Public Professional Email</h2>
+              <p class="type-body-lg break-words text-charcoal">{email}</p>
+              <div>
+                <ButtonLink href={`mailto:${email}`} variant="primary" icon="mail" iconPosition="left">
+                  Send Email
+                </ButtonLink>
+              </div>
+            </div>
+          )
+        }
+
+        {
+          verifiedProfiles.length > 0 && (
+            <div
+              class:list={[
+                'flex flex-col gap-4',
+                email && 'border-t border-line pt-6',
+              ]}
+            >
+              <span class="type-eyebrow text-navy-light">Verified Profiles</span>
+              <ul class="flex flex-col divide-y divide-line border-y border-line">
+                {verifiedProfiles.map((item) => (
+                  <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <span class="type-body text-navy">{item.label}</span>
+                    <a
+                      href={item.url}
+                      class={linkActionClass}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>View Profile</span>
+                      <Icon name="external-link" class="h-4 w-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          !hasVerifiedContact && (
+            <div role="status" class="flex flex-col gap-2">
+              <span class="type-eyebrow text-gold-dark">Contact Details</span>
+              <h2 class="type-h3 text-navy">Verified contact details not published yet</h2>
+              <p class="type-small text-pretty text-secondary">
+                Public email and verified profile links will appear here once they are confirmed.
+              </p>
+            </div>
+          )
+        }
+
+        <p
+          class:list={[
+            'type-small text-pretty text-secondary',
+            hasVerifiedContact && 'border-t border-line pt-5',
+          ]}
+        >
+          For privacy and academic security, only verified public professional contact channels are
+          listed.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- CONTACT-S03 — Closing Statement -->
+  <Section
+    id="contact-s03"
+    dataSection="contact-s03"
+    surface="ivory"
+    label="Brand Closing Statement"
+  >
+    <div class="flex flex-col items-center gap-4 text-center">
+      <EditorialDivider variant="short" align="center" />
+      <p class="type-h3 font-display italic text-navy text-balance">{tagline}</p>
+      <p class="type-body text-secondary">
+        {displayName} ({academicName})
+      </p>
+    </div>
+  </Section>
+</BaseLayout>
