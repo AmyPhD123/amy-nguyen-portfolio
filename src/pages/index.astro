@@ -65,6 +65,12 @@ const showHeroActions = showPrimaryCta || cvLink !== null;
 const metrics = homepage?.impactMetrics ?? [];
 const showImpact = metrics.length > 0;
 
+// HOME-S02 — closing brand line, derived from the CMS tagline value.
+const impactTagline = tagline
+  .replace(/\.\s*/g, ' · ')
+  .replace(/\s*·\s*$/, '')
+  .trim();
+
 // HOME-S03 — Personal Introduction
 const aboutParagraphs = (about?.paragraphs ?? []).filter((p) => p.trim().length > 0);
 const aboutImage = about?.image
@@ -283,24 +289,40 @@ const linkActionClass =
         dataSection="home-s02"
         surface="navy"
         spacing="compact"
-        label="Impact at a Glance"
+        label="Professional Experience & Impact"
         class="border-y border-navy-dark"
       >
-        <div class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-6">
-          {metrics.map((metric, index) => (
-            <div
-              class:list={[
-                'flex flex-col gap-2',
-                index > 0 && 'lg:border-l lg:border-navy-light lg:pl-6',
-                index % 2 === 1 && 'border-l border-navy-light pl-4 lg:pl-6',
-              ]}
-              data-motion="impact-metric"
-            >
-              <span class="type-h1 text-gold-light tabular-nums">{metric.value}</span>
-              <span class="type-body text-white">{metric.label}</span>
-              {metric.note && <span class="type-small text-ivory-dark">{metric.note}</span>}
+        <div class="flex flex-col gap-8">
+          <h2 class="type-h2 text-center text-balance text-gold-light">
+            Professional Experience &amp; Impact
+          </h2>
+
+          <div class="flex flex-col gap-8 lg:gap-10">
+            <div class="h-px w-full bg-navy-light" data-motion="divider" aria-hidden="true"></div>
+
+            <div class="grid grid-cols-1 gap-x-6 gap-y-10 min-[360px]:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-12">
+              {metrics.map((metric) => (
+                <div
+                  class="flex min-w-0 flex-col items-center gap-2 text-center"
+                  data-motion="impact-metric"
+                >
+                  <span class="type-h1 text-gold-light tabular-nums">{metric.value}</span>
+                  <span class="type-body text-pretty text-white">{metric.label}</span>
+                  {metric.note && <span class="type-small text-ivory-dark">{metric.note}</span>}
+                </div>
+              ))}
             </div>
-          ))}
+
+            <div class="h-px w-full bg-navy-light" data-motion="divider" aria-hidden="true"></div>
+          </div>
+
+          {
+            impactTagline && (
+              <p class="type-body-lg text-center text-balance font-display italic text-gold-light">
+                {impactTagline}
+              </p>
+            )
+          }
         </div>
       </Section>
     )
