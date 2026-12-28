@@ -18,6 +18,8 @@ export interface CollectionMap {
   photoAlbums: CollectionEntry<'photoAlbums'>;
   videos: CollectionEntry<'videos'>;
   newsUpdates: CollectionEntry<'newsUpdates'>;
+  workshops: CollectionEntry<'workshops'>;
+  communityInitiatives: CollectionEntry<'communityInitiatives'>;
 }
 
 export type ContentCollectionName = keyof CollectionMap;
@@ -292,6 +294,41 @@ export async function getAbout(): Promise<CollectionEntry<'about'>['data'] | nul
   return entry?.data ?? null;
 }
 
+export async function getImpactStatistics(): Promise<
+  CollectionEntry<'impactStatistics'>['data'] | null
+> {
+  const entry = await getEntry('impactStatistics', 'impactStatistics');
+  return entry?.data ?? null;
+}
+
+export interface PublicImpactMetric {
+  id: string;
+  value: string;
+  label: string;
+  note?: string;
+}
+
+/**
+ * Public impact metrics. Returns only metrics that are visible and owner-verified,
+ * optionally filtered to one page or group, sorted by display order.
+ * Legacy homepage impactMetrics are intentionally ignored so they cannot bypass
+ * visibility or verification controls.
+ */
+export async function getPublicImpactMetrics(group?: string): Promise<PublicImpactMetric[]> {
+  const data = await getImpactStatistics();
+  const metrics = data?.metrics ?? [];
+  return metrics
+    .filter((metric) => metric.visible === true && metric.verificationStatus === 'verified')
+    .filter((metric) => !group || (metric.groups ?? []).includes(group))
+    .sort((a, b) => (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY))
+    .map((metric) => ({
+      id: metric.id,
+      value: metric.value,
+      label: metric.label,
+      note: metric.note?.trim() || undefined,
+    }));
+}
+
 export async function getCvSettings(): Promise<CollectionEntry<'cvSettings'>['data'] | null> {
   const entry = await getEntry('cvSettings', 'cv');
   return entry?.data ?? null;
@@ -300,6 +337,30 @@ export async function getCvSettings(): Promise<CollectionEntry<'cvSettings'>['da
 export async function getPublicContact(): Promise<CollectionEntry<'contactInfo'>['data'] | null> {
   const entry = await getEntry('contactInfo', 'contact');
   return entry?.data ?? null;
+}
+
+export async function getAmaContent(): Promise<CollectionEntry<'ama'>['data'] | null> {
+  const entry = await getEntry('ama', 'ama');
+  return entry?.data ?? null;
+}
+
+export async function getTeacherProfessionalDevelopment(): Promise<
+  CollectionEntry<'teacherProfessionalDevelopment'>['data'] | null
+> {
+  const entry = await getEntry('teacherProfessionalDevelopment', 'teacherProfessionalDevelopment');
+  return entry?.data ?? null;
+}
+
+export async function getUomMamXanh(): Promise<CollectionEntry<'uomMamXanh'>['data'] | null> {
+  const entry = await getEntry('uomMamXanh', 'uomMamXanh');
+  return entry?.data ?? null;
+}
+
+/** Keep only plain https links for public video links. */
+export function getSafeVideoLinks(links: readonly string[]): string[] {
+  return links
+    .map((link) => link.trim())
+    .filter((link) => /^https:\/\//i.test(link));
 }
 
 /* ------------------------------------------------------------------
@@ -333,7 +394,7 @@ export async function getCvDocumentLink(): Promise<{
 export interface VerifiedContactLink {
   label: string;
   href: string;
-  kind: 'email' | 'phone' | 'profile';
+  kind: 'email' | 'profile';
 }
 
 /** Contact links that have real, verified values. Never returns placeholders. */
@@ -345,13 +406,6 @@ export async function getVerifiedContactLinks(): Promise<VerifiedContactLink[]> 
 
   if (contact.email) {
     links.push({ label: contact.email, href: `mailto:${contact.email}`, kind: 'email' });
-  }
-  if (contact.phone) {
-    links.push({
-      label: contact.phone,
-      href: `tel:${contact.phone.replace(/[^+\d]/g, '')}`,
-      kind: 'phone',
-    });
   }
   for (const profileLink of contact.profiles) {
     if (profileLink.verified) {
@@ -395,6 +449,15 @@ async function computeAvailability(): Promise<ContentAvailability> {
     availability.photoAlbums || availability.videos || availability.newsUpdates,
   );
   availability.cvDocument = (await getCvDocumentLink()) !== null;
+
+  const [ama, teacherDevelopment, communityOutreach] = await Promise.all([
+    getAmaContent(),
+    getTeacherProfessionalDevelopment(),
+    getUomMamXanh(),
+  ]);
+  availability.ama = ama !== null;
+  availability.teacherProfessionalDevelopment = teacherDevelopment !== null;
+  availability.communityEngagement = communityOutreach !== null;
 
   return availability;
 }

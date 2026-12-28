@@ -1,0 +1,28 @@
+teacherProfessionalDevelopment:
+  eyebrow: Teacher Professional Development
+  title: Teacher Professional Development
+  heading: Empowering Educators, Advancing Education
+  overview:
+    title: Overview
+    paragraphs:
+      - Throughout my career in education, I have contributed to teacher professional development through invited training engagements across Vietnam, collaborating with educational publishers and local education authorities.
+      - These initiatives have focused on strengthening English language teaching practices, promoting interactive and communicative learning, integrating educational technology, and supporting teachers in adapting to evolving educational needs.
+      - Working with educators across diverse geographical and institutional contexts has also deepened my understanding of educational equity, professional capacity building, and the organizational conditions that shape access to quality education.
+  professionalImpact:
+    title: Professional Impact
+    paragraphs: []
+  institutionalPartnerships:
+    title: Institutional Partnerships
+    paragraphs: []
+    partners:
+      - name: DTP Education
+        description: Collaboration with an educational publisher on teacher professional development engagements.
+      - name: Local Education Authorities
+        description: Collaboration with local education authorities on teacher training engagements across Vietnam.
+  trainingExpertise:
+    title: Training Expertise
+    paragraphs: []
+    categories: []
+  gallery: []
+  videoLinks: []
+  materials: []

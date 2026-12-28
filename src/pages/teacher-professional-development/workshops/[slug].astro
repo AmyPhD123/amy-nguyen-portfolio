@@ -1,0 +1,241 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageIntro from '../../../components/PageIntro.astro';
+import Section from '../../../components/Section.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import AspectImage from '../../../components/AspectImage.astro';
+import Icon from '../../../components/Icon.astro';
+import {
+  getPublishedEntries,
+  getEntrySlug,
+  getOptionalDocument,
+  getSafeVideoLinks,
+} from '../../../lib/content';
+import { resolveHref } from '../../../lib/navigation';
+import { eventYearValue, formatEventDateLabel } from '../../../lib/academic';
+
+interface Props {
+  workshop: CollectionEntry<'workshops'>;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const workshops = await getPublishedEntries('workshops');
+  return workshops.map((workshop) => ({
+    params: { slug: getEntrySlug(workshop) },
+    props: { workshop },
+  }));
+};
+
+const { workshop } = Astro.props;
+const { Content } = await render(workshop);
+
+const dateLabel = formatEventDateLabel(workshop.data);
+const year = eventYearValue(workshop.data);
+const gallery = workshop.data.gallery;
+const videos = getSafeVideoLinks(workshop.data.videoLinks);
+const materials = workshop.data.materials
+  .map((material) => ({ title: material.title, href: getOptionalDocument(material.path) }))
+  .filter((material): material is { title: string; href: string } => material.href !== null);
+
+const countTypeLabel: Record<string, string> = {
+  estimated: 'Estimated',
+  registered: 'Registered',
+  actual: 'Actual',
+};
+
+const participantValue =
+  workshop.data.participantCount !== undefined && workshop.data.participantCount !== ''
+    ? String(workshop.data.participantCount)
+    : '';
+const participantDetail = participantValue
+  ? `${participantValue}${
+      workshop.data.participantCountType
+        ? ` (${countTypeLabel[workshop.data.participantCountType] ?? workshop.data.participantCountType})`
+        : ''
+    }`
+  : '';
+
+const metaRows = [
+  dateLabel ? { label: 'Date', value: dateLabel } : null,
+  workshop.data.provinceCity ? { label: 'Province / City', value: workshop.data.provinceCity } : null,
+  workshop.data.venueFormat ? { label: 'Venue / Format', value: workshop.data.venueFormat } : null,
+  workshop.data.organizingInstitution
+    ? { label: 'Organizing Institution', value: workshop.data.organizingInstitution }
+    : null,
+  workshop.data.partnerInstitutions.length > 0
+    ? { label: 'Partner Institutions', value: workshop.data.partnerInstitutions.join(', ') }
+    : null,
+  workshop.data.role ? { label: 'Role', value: workshop.data.role } : null,
+  workshop.data.duration ? { label: 'Duration', value: workshop.data.duration } : null,
+  workshop.data.targetAudience ? { label: 'Target Audience', value: workshop.data.targetAudience } : null,
+  participantDetail ? { label: 'Participants', value: participantDetail } : null,
+].filter((row): row is { label: string; value: string } => row !== null);
+const hasAside = metaRows.length > 0;
+
+const hasBodyContent =
+  workshop.data.topics.length > 0 ||
+  workshop.data.keyHighlights.length > 0 ||
+  gallery.length > 0 ||
+  videos.length > 0 ||
+  materials.length > 0;
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={workshop.data.title}
+  description={workshop.data.description ?? `Workshop: ${workshop.data.title}`}
+>
+  <!-- WORKSHOP-DETAIL-S01 — Page Introduction -->
+  <PageIntro
+    id="workshop-detail-s01"
+    dataSection="workshop-detail-s01"
+    eyebrow={workshop.data.category ?? 'Workshop'}
+    title={workshop.data.title}
+    subtitle={dateLabel || undefined}
+    description={workshop.data.description}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'Teacher Professional Development', path: '/teacher-professional-development/' },
+      { label: workshop.data.title },
+    ]}
+    surface="ivory"
+    hasAside={hasAside}
+  >
+    <p class="type-small text-secondary">
+      <a href={resolveHref('/teacher-professional-development/')} class={linkActionClass}>
+        <Icon name="arrow-right" class="h-4 w-4 rotate-180" />
+        <span>Back to Teacher Professional Development</span>
+      </a>
+    </p>
+
+    {
+      hasAside && (
+        <div slot="aside">
+          <aside
+            class="flex flex-col gap-4 border border-line bg-white p-6"
+            aria-label="Workshop details"
+          >
+            {metaRows.map((row) => (
+              <div class="flex flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <span class="type-eyebrow text-secondary">{row.label}</span>
+                <span class="type-small text-charcoal">{row.value}</span>
+              </div>
+            ))}
+          </aside>
+        </div>
+      )
+    }
+  </PageIntro>
+
+  <!-- WORKSHOP-DETAIL-S02 — Workshop Details -->
+  {
+    hasBodyContent && (
+      <Section
+        id="workshop-detail-s02"
+        dataSection="workshop-detail-s02"
+        surface="white"
+        bordered
+        label="Workshop Details"
+      >
+        <div class="mx-auto flex max-w-[var(--reading-max)] flex-col gap-8">
+          {workshop.data.topics.length > 0 && (
+            <div class="flex flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Training Topics</span>
+              <p class="type-body text-charcoal">{workshop.data.topics.join(' · ')}</p>
+            </div>
+          )}
+
+          {workshop.data.keyHighlights.length > 0 && (
+            <div class="flex flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Key Highlights</span>
+              <ul class="flex flex-col gap-1.5">
+                {workshop.data.keyHighlights.map((item) => (
+                  <li class="flex gap-2.5 type-body text-charcoal">
+                    <span class="mt-2.5 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {gallery.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((photo) => (
+                <figure class="flex flex-col gap-3 border border-line bg-white p-4">
+                  <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                  {photo.caption && (
+                    <figcaption class="type-small border-t border-line pt-3 text-secondary">
+                      {photo.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <div class="flex flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Videos</span>
+              <ul class="flex flex-col gap-2">
+                {videos.map((video, index) => (
+                  <li>
+                    <a
+                      href={video}
+                      class={linkActionClass}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+                      <Icon name="external-link" class="h-4 w-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {materials.length > 0 && (
+            <div class="flex flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Training Materials</span>
+              <ul class="flex flex-col gap-2">
+                {materials.map((material) => (
+                  <li>
+                    <a href={material.href} class={linkActionClass}>
+                      <Icon name="file-down" class="h-4 w-4" />
+                      <span>{material.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- WORKSHOP-DETAIL-S03 — Page Content -->
+  <Section
+    id="workshop-detail-s03"
+    dataSection="workshop-detail-s03"
+    surface="ivory"
+    bordered
+    label="Workshop Overview"
+  >
+    <div class="mx-auto flex max-w-[var(--reading-max)] flex-col gap-8">
+      <SectionHeading eyebrow="Workshop Overview" title="Workshop Overview" as="h2" />
+      <div class="type-body flex flex-col gap-4 text-pretty text-charcoal">
+        <Content />
+      </div>
+      {year && !dateLabel && (
+        <p class="type-small text-secondary tabular-nums">{year}</p>
+      )}
+    </div>
+  </Section>
+</BaseLayout>

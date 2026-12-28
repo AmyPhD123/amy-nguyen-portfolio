@@ -34,6 +34,12 @@ export const GET: APIRoute = async ({ site }) => {
     }
   }
 
+  if (availability.teacherProfessionalDevelopment) {
+    for (const workshop of await getPublishedEntries('workshops')) {
+      paths.add(`/teacher-professional-development/workshops/${getEntrySlug(workshop)}/`);
+    }
+  }
+
   const origin = site ?? new URL('https://example.github.io');
   const urls = [...paths]
     .sort()

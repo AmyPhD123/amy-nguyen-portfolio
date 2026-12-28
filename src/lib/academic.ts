@@ -26,10 +26,12 @@ export function educationMarkerClass(status: string): string {
 export const contentTypeLabel: Record<string, string> = {
   thesis: 'Thesis',
   'course-paper': 'Course Paper',
+  'policy-analysis': 'Policy Analysis',
   'methodological-reflection': 'Methodological Reflection',
   'working-paper': 'Working Paper',
   'research-article': 'Research Article',
   book: 'Book',
+  other: 'Other Academic Writing',
 };
 
 export const scholarlyStatusLabel: Record<string, string> = {
@@ -107,6 +109,35 @@ export function formatLeadershipPeriod(data: {
 }): string {
   if (!data.startDate) return '';
   return data.endDate ? `${data.startDate} – ${data.endDate}` : `${data.startDate} – Present`;
+}
+
+/** Display label for a workshop or activity date: year label first, then full date. */
+export function formatEventDateLabel(data: {
+  eventDate?: Date | null;
+  yearLabel?: string | null;
+}): string {
+  const label = data.yearLabel?.trim();
+  if (label) return label;
+  if (data.eventDate instanceof Date && !Number.isNaN(data.eventDate.getTime())) {
+    return formatLongDate(data.eventDate);
+  }
+  return '';
+}
+
+/** Filter year value: a four-digit year from the year label or the event date. */
+export function eventYearValue(data: {
+  eventDate?: Date | null;
+  yearLabel?: string | null;
+}): string {
+  const label = data.yearLabel?.trim();
+  if (label) {
+    const match = /\b(\d{4})\b/.exec(label);
+    if (match) return match[1];
+  }
+  if (data.eventDate instanceof Date && !Number.isNaN(data.eventDate.getTime())) {
+    return String(data.eventDate.getFullYear());
+  }
+  return '';
 }
 
 /* ------------------------------------------------------------------

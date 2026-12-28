@@ -4,16 +4,16 @@ about:
     title: A Journey of Growth & Leadership
     paragraphs:
       - My professional journey spans more than two decades, evolving from
-        language education and teacher development to executive leadership,
-        educational entrepreneurship, and academic research. Each stage has
-        expanded my understanding of how people, institutions, and innovation
-        can contribute to meaningful educational outcomes.
+        language education to executive leadership, educational entrepreneurship,
+        and academic research. Each stage has expanded my understanding of how
+        people, institutions, and innovation can contribute to meaningful
+        educational outcomes.
     milestones:
       - label: CHAPTER 01
         title: Foundations in Education
-        description: My journey began with formal training in English Teacher Education
-          and graduate studies in English linguistics, establishing a foundation
-          in language education, pedagogy, and academic inquiry.
+        description: My journey began in Vietnam with formal training in language
+          education and graduate study in English linguistics, establishing a
+          foundation in pedagogy and academic inquiry.
       - label: CHAPTER 02
         title: Academic Management & Teacher Development
         description: Building on my teaching experience, I expanded my professional
@@ -21,42 +21,45 @@ about:
           curriculum development, and educational program coordination.
       - label: CHAPTER 03
         title: Executive Leadership & Educational Innovation
-        description: My leadership experience at AMA Da Nang strengthened my
+        description: As Chief Executive Officer of AMA Da Nang, I strengthened my
           understanding of institutional management, organizational capacity,
           team development, and the challenges of delivering quality education
           at scale.
       - label: CHAPTER 04
         title: Entrepreneurship & International Education
-        description: As the founder of AMAZING Service and Education Company Limited, I
-          pursued educational entrepreneurship, teacher professional
-          development, and international education initiatives, connecting
-          organizational leadership with educational opportunities.
+        description: As Founder and CEO of AMAZING Service and Education Company
+          Limited, I gained experience in organizational strategy, educational
+          innovation, institutional development, educational entrepreneurship,
+          teacher professional development, and international education
+          initiatives connecting organizational leadership with educational
+          opportunities.
       - label: CHAPTER 05
         title: Academic & Research Development
         description: Since relocating to the United States in 2024, I have continued my
           graduate education while gaining experience in academic
           administration, institutional research, and teaching assistance. This
           chapter represents a transition toward research-informed approaches to
-          institutional governance and organizational development.
+          institutional governance and organizational development, and has
+          broadened my perspective on higher education governance and the
+          relationship between institutional leadership, research, and
+          educational outcomes.
   paragraphs:
-    - I am an educator, founder, and educational leader with over two decades of
-      experience in education, teacher professional development, and
-      institutional leadership. My professional journey has been shaped by a
-      commitment to learning, educational opportunity, and meaningful
-      organizational development.
-    - Building on my professional experience in Vietnam and continued academic
-      development in the United States, I am pursuing a research direction that
-      connects institutional governance, organizational capacity, and the
-      responsible integration of artificial intelligence in higher education.
+    - I am an educator, founder, and educational leader. My work has been shaped
+      by a commitment to learning, educational opportunity, and responsible
+      organizational development across teaching, academic management, and
+      institutional leadership.
+    - This page presents my biography, the chapters of my professional journey,
+      my professional philosophy, and the experiences behind my current research
+      interests.
   eyebrow: ABOUT ME
   imageAlt: Professional portrait of Amy Nguyen wearing a black blazer and white blouse.
   researchTransition:
     eyebrow: ACADEMIC DIRECTION
     title: From Practice to Research
     paragraphs:
-      - Two decades of professional experience in education have shaped my
-        interest in understanding how institutions make decisions, develop
-        organizational capacity, and respond to changing educational needs.
+      - My professional experience in education has shaped my interest in
+        understanding how institutions make decisions, develop organizational
+        capacity, and respond to changing educational needs.
       - My emerging research interests focus on institutional governance,
         organizational capacity, and the responsible integration of artificial
         intelligence in higher education, with particular attention to nonprofit
@@ -104,15 +107,5 @@ about:
         leadership. These experiences have provided me with opportunities to
         support educators, develop learning programs, and lead institutions
         serving diverse student communities.
-      - As Chief Executive Officer of AMA Da Nang and later as Founder and CEO
-        of AMAZING Service and Education Company Limited, I gained extensive
-        experience in organizational strategy, educational innovation,
-        institutional development, and international education.
-      - Since relocating to the United States in 2024, I have continued my
-        academic development through graduate studies and practical experience
-        in institutional research, academic administration, and teaching
-        assistance. These experiences have broadened my perspective on higher
-        education governance and the relationship between institutional
-        leadership, research, and educational outcomes.
   headline: Amy Nguyen
   image: /images/uploads/amy-nguyen-portrait.jpg

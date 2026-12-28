@@ -5,12 +5,12 @@ import Section from '../components/Section.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import ContactCta from '../components/ContactCta.astro';
+import ImpactStatistics from '../components/ImpactStatistics.astro';
 import AspectImage from '../components/AspectImage.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import Icon from '../components/Icon.astro';
 import {
   getHomepage,
-  getAbout,
   getCvDocumentLink,
   getPublishedEntries,
   getOrderedPublished,
@@ -31,7 +31,6 @@ import { hasThesis } from '../lib/academic';
 ------------------------------------------------------------------ */
 
 const homepage = await getHomepage();
-const about = await getAbout();
 const cvLink = await getCvDocumentLink();
 const contactLinks = await getVerifiedContactLinks();
 const availability = await getContentAvailability();
@@ -63,8 +62,6 @@ const primaryCta = homepage?.primaryCta;
 const showPrimaryCta = Boolean(primaryCta && isRouteAvailable(primaryCta.path, availability));
 const showHeroActions = showPrimaryCta || cvLink !== null;
 
-const metrics = homepage?.impactMetrics ?? [];
-const showImpact = metrics.length > 0;
 
 // HOME-S02 — closing brand line, derived from the CMS tagline value.
 const impactTagline = tagline
@@ -72,12 +69,12 @@ const impactTagline = tagline
   .replace(/\s*·\s*$/, '')
   .trim();
 
-// HOME-S03 — Personal Introduction
-const aboutParagraphs = (about?.paragraphs ?? []).filter((p) => p.trim().length > 0);
-const aboutImage = about?.image
-  ? { src: about.image, alt: about.imageAlt ?? 'Documentary photograph of Amy Nguyen' }
-  : null;
-const showIntroduction = aboutParagraphs.length > 0 || aboutImage !== null;
+// HOME-S03 — Homepage-only concise introduction (separate from the About page)
+const introduction = homepage?.introduction;
+const introParagraphs = (introduction?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const introEyebrow = introduction?.eyebrow?.trim() || 'Professional Overview';
+const introTitle = introduction?.title?.trim() || 'Professional Overview';
+const showIntroduction = introParagraphs.length > 0;
 const aboutHref = isRouteAvailable('/about/', availability) ? '/about/' : null;
 
 // HOME-S04 — Research Interests (featured = primary themes, others = secondary themes)
@@ -153,10 +150,12 @@ function educationMarker(status: string): string {
 const contentTypeLabel: Record<string, string> = {
   thesis: 'Thesis',
   'course-paper': 'Course Paper',
+  'policy-analysis': 'Policy Analysis',
   'methodological-reflection': 'Methodological Reflection',
   'working-paper': 'Working Paper',
   'research-article': 'Research Article',
   book: 'Book',
+  other: 'Other Academic Writing',
 };
 
 const scholarlyStatusLabel: Record<string, string> = {
@@ -281,98 +280,42 @@ const linkActionClass =
   </Section>
 
   <!-- ============================================================
-       HOME-S02 — Impact at a Glance
+       HOME-S02 — Professional Experience & Impact (shared statistics)
   ============================================================= -->
-  {
-    showImpact && (
-      <Section
-        id="home-s02"
-        dataSection="home-s02"
-        surface="navy"
-        spacing="compact"
-        label="Professional Experience & Impact"
-        class="border-y border-navy-dark"
-      >
-        <div class="flex flex-col gap-8">
-          <h2 class="type-h2 text-center text-balance text-gold-light">
-            Professional Experience &amp; Impact
-          </h2>
-
-          <div class="flex flex-col gap-8 lg:gap-10">
-            <div class="h-px w-full bg-navy-light" data-motion="divider" aria-hidden="true"></div>
-
-            <div class="grid grid-cols-1 gap-x-6 gap-y-10 min-[360px]:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-12">
-              {metrics.map((metric) => (
-                <div
-                  class="flex min-w-0 flex-col items-center gap-2 text-center"
-                  data-motion="impact-metric"
-                >
-                  <span class="type-h1 text-gold-light tabular-nums">{metric.value}</span>
-                  <span class="type-body text-pretty text-white">{metric.label}</span>
-                  {metric.note && <span class="type-small text-ivory-dark">{metric.note}</span>}
-                </div>
-              ))}
-            </div>
-
-            <div class="h-px w-full bg-navy-light" data-motion="divider" aria-hidden="true"></div>
-          </div>
-
-          {
-            impactTagline && (
-              <p class="type-body-lg text-center text-balance font-display italic text-gold-light">
-                {impactTagline}
-              </p>
-            )
-          }
-        </div>
-      </Section>
-    )
-  }
+  <ImpactStatistics
+    id="home-s02"
+    dataSection="home-s02"
+    group="homepage"
+    tagline={impactTagline}
+  />
 
   <!-- ============================================================
-       HOME-S03 — Personal Introduction
+       HOME-S03 — Professional Overview (homepage-only introduction)
   ============================================================= -->
   {
-    showIntroduction && about && (
+    showIntroduction && (
       <Section id="home-s03" dataSection="home-s03" surface="white" bordered>
-        <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-6">
-          {aboutImage && (
-            <div class="lg:col-span-5 lg:pr-6">
-              <AspectImage src={aboutImage.src} alt={aboutImage.alt} ratio="4/5" />
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow={introEyebrow} title={introTitle} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {introParagraphs.map((paragraph, index) => (
+              <p
+                class:list={[
+                  index === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          {aboutHref && (
+            <div>
+              <ButtonLink href={aboutHref} variant="quiet" icon="arrow-right">
+                Read My Story
+              </ButtonLink>
             </div>
           )}
-
-          <div
-            class:list={[
-              'flex max-w-[var(--reading-max)] flex-col gap-6',
-              aboutImage ? 'lg:col-span-7' : 'lg:col-span-12',
-            ]}
-          >
-            <SectionHeading
-              eyebrow={about.eyebrow ?? 'Personal Introduction'}
-              title={about.headline ?? 'Personal Introduction'}
-              as="h2"
-            />
-            <div class="flex flex-col gap-4" data-motion="text-block">
-              {aboutParagraphs.map((paragraph, index) => (
-                <p
-                  class:list={[
-                    index === 0 ? 'type-body-lg' : 'type-body',
-                    'text-pretty text-charcoal',
-                  ]}
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-            {aboutHref && (
-              <div>
-                <ButtonLink href={aboutHref} variant="quiet" icon="arrow-right">
-                  Read My Story
-                </ButtonLink>
-              </div>
-            )}
-          </div>
         </div>
       </Section>
     )
@@ -483,7 +426,11 @@ const linkActionClass =
 
                 <p class="type-small text-secondary tabular-nums">
                   {entry.data.startDate}
-                  {entry.data.endDate ? ` – ${entry.data.endDate}` : ' – Present'}
+                  {entry.data.endDate
+                    ? ` – ${entry.data.endDate}`
+                    : entry.data.academicStatus === 'in-progress'
+                      ? ' – Present'
+                      : ''}
                   {entry.data.gpa ? ` · GPA: ${entry.data.gpa}` : ''}
                 </p>
 
