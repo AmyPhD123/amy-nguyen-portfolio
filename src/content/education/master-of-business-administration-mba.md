@@ -4,7 +4,7 @@ slug: reformed-university-mba
 description: Currently pursuing a Master of Business Administration at Reformed
   University, building on extensive professional experience in educational
   leadership, organizational management, and institutional development.
-status: draft
+status: published
 featured: true
 order: 1
 category: Graduate Education
