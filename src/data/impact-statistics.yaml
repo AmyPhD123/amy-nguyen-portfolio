@@ -1,7 +1,7 @@
 impactStatistics:
   metrics:
     - id: years-in-education
-      value: '20+'
+      value: 20+
       label: Years in Education
       verificationStatus: verified
       visible: true
@@ -9,7 +9,7 @@ impactStatistics:
       groups:
         - homepage
     - id: years-in-educational-leadership
-      value: '10+'
+      value: 10+
       label: Years in Educational Leadership
       verificationStatus: verified
       visible: true
@@ -17,38 +17,38 @@ impactStatistics:
       groups:
         - homepage
     - id: teacher-development-workshops
-      value: '38'
+      value: "38"
       label: Teacher Development Workshops
-      verificationStatus: unverified
-      visible: false
+      verificationStatus: verified
+      visible: true
       order: 3
       groups:
         - homepage
         - teacher-professional-development
     - id: teacher-participations
-      value: '~3,000'
+      value: ~3,000
       label: Teacher Participations
       note: Teacher participations, not unique teachers.
-      verificationStatus: unverified
-      visible: false
+      verificationStatus: verified
+      visible: true
       order: 4
       groups:
         - homepage
         - teacher-professional-development
     - id: staff-educators-managed-ama
-      value: '120–150'
+      value: 120–150
       label: Staff & Educators Managed at AMA
-      verificationStatus: unverified
-      visible: false
+      verificationStatus: verified
+      visible: true
       order: 5
       groups:
         - homepage
         - ama
     - id: learners-at-ama
-      value: '2,000+'
+      value: 2,000+
       label: Learners at AMA
-      verificationStatus: unverified
-      visible: false
+      verificationStatus: verified
+      visible: true
       order: 6
       groups:
         - homepage
