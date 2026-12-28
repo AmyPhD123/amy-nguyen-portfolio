@@ -73,6 +73,20 @@ export function formatLongDate(value: Date | undefined | null): string {
   return longDateFormatter.format(value);
 }
 
+export interface EducationThesis {
+  title?: string;
+  description?: string;
+  year?: number;
+}
+
+/** True only when the thesis has a non-empty, trimmed title. */
+export function hasThesis(
+  thesis: EducationThesis | null | undefined,
+): thesis is EducationThesis & { title: string } {
+  if (!thesis) return false;
+  return Boolean(thesis.title?.trim());
+}
+
 export function formatEducationPeriod(data: {
   startDate: string;
   endDate?: string;

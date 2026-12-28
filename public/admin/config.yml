@@ -100,8 +100,9 @@ collections:
         widget: object
         required: false
         collapsed: true
+        hint: 'Optional. Leave all thesis fields empty if this education entry has no thesis.'
         fields:
-          - { label: Thesis Title, name: title, widget: string }
+          - { label: Thesis Title, name: title, widget: string, required: false }
           - { label: Description, name: description, widget: text, required: false }
           - { label: Year, name: year, widget: number, value_type: int, required: false }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }

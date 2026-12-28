@@ -24,6 +24,7 @@ import {
   contentHref,
 } from '../lib/content';
 import { isRoutePublished, isRouteAvailable, getContactPageHref } from '../lib/navigation';
+import { hasThesis } from '../lib/academic';
 
 /* ------------------------------------------------------------------
    Content
@@ -490,14 +491,17 @@ const linkActionClass =
                   <p class="type-body text-pretty text-charcoal">{entry.data.description}</p>
                 )}
 
-                {entry.data.thesis && (
+                {hasThesis(entry.data.thesis) && (
                   <div class="flex flex-col gap-1 border-l-2 border-gold pl-4">
                     <p class="type-small text-charcoal">
-                      <span class="type-eyebrow text-gold-dark">Thesis:</span>{' '}
-                      {entry.data.thesis.title}
+                      <span class="type-eyebrow text-gold-dark">
+                        Thesis
+                        {entry.data.thesis.year ? ` · ${entry.data.thesis.year}` : ''}:
+                      </span>
+                      {entry.data.thesis.title.trim()}
                     </p>
-                    {entry.data.thesis.description && (
-                      <p class="type-small text-secondary">{entry.data.thesis.description}</p>
+                    {entry.data.thesis.description?.trim() && (
+                      <p class="type-small text-secondary">{entry.data.thesis.description.trim()}</p>
                     )}
                   </div>
                 )}

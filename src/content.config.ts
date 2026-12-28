@@ -49,11 +49,11 @@ const education = defineCollection({
     achievements: z.array(z.string()).default([]),
     thesis: z
       .object({
-        title: z.string().min(1),
+        title: z.string().optional(),
         description: z.string().optional(),
         year: z.number().int().optional(),
       })
-      .optional(),
+      .nullish(),
   }),
 });
 

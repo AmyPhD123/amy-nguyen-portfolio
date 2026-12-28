@@ -12,6 +12,7 @@ import {
   academicStatusTone,
   educationMarkerClass,
   formatEducationPeriod,
+  hasThesis,
   formatExperiencePeriod,
 } from '../lib/academic';
 
@@ -135,16 +136,16 @@ const experienceEntries =
                         </p>
                       )}
 
-                      {entry.data.thesis && (
+                      {hasThesis(entry.data.thesis) && (
                         <div class="flex flex-col gap-1 border-l-2 border-gold pl-4">
                           <span class="type-eyebrow text-gold-dark">
                             Thesis
                             {entry.data.thesis.year ? ` · ${entry.data.thesis.year}` : ''}
                           </span>
-                          <p class="type-body text-charcoal">{entry.data.thesis.title}</p>
-                          {entry.data.thesis.description && (
+                          <p class="type-body text-charcoal">{entry.data.thesis.title.trim()}</p>
+                          {entry.data.thesis.description?.trim() && (
                             <p class="type-small text-secondary">
-                              {entry.data.thesis.description}
+                              {entry.data.thesis.description.trim()}
                             </p>
                           )}
                         </div>
