@@ -28,7 +28,7 @@ impactStatistics:
     - id: teacher-participations
       value: ~3,000
       label: Teacher Participations
-      note: Teacher participations, not unique teachers.
+      note: ""
       verificationStatus: verified
       visible: true
       order: 4
