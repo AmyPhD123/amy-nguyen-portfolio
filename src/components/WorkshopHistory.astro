@@ -1,0 +1,356 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
+import AspectImage from './AspectImage.astro';
+import EmptyState from './EmptyState.astro';
+import Icon from './Icon.astro';
+import { getOptionalDocument } from '../lib/content';
+import { resolveHref } from '../lib/navigation';
+import { eventYearValue, formatEventDateLabel } from '../lib/academic';
+
+interface Props {
+  entries: CollectionEntry<'workshops'>[];
+  id?: string;
+  dataSection?: string;
+  eyebrow?: string;
+  title?: string;
+  surface?: 'ivory' | 'white';
+}
+
+const {
+  entries,
+  id,
+  dataSection,
+  eyebrow = 'Workshop Archive',
+  title = 'Workshop History',
+  surface = 'white',
+} = Astro.props;
+
+const sorted = [...entries].sort((a, b) => {
+  const yearA = Number(eventYearValue(a.data)) || 0;
+  const yearB = Number(eventYearValue(b.data)) || 0;
+  if (yearA !== yearB) return yearB - yearA;
+  const orderA = a.data.order ?? Number.POSITIVE_INFINITY;
+  const orderB = b.data.order ?? Number.POSITIVE_INFINITY;
+  if (orderA !== orderB) return orderA - orderB;
+  return a.data.title.localeCompare(b.data.title);
+});
+
+const total = sorted.length;
+
+const uniqueSorted = (values: string[]): string[] =>
+  [...new Set(values.map((value) => value.trim()).filter((value) => value !== ''))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+
+const years = [...new Set(sorted.map((entry) => eventYearValue(entry.data)).filter((v) => v !== ''))].sort(
+  (a, b) => Number(b) - Number(a),
+);
+const locations = uniqueSorted(sorted.map((entry) => entry.data.provinceCity ?? ''));
+const topics = uniqueSorted(sorted.flatMap((entry) => entry.data.topics));
+const organizers = uniqueSorted(sorted.map((entry) => entry.data.organizingInstitution ?? ''));
+
+const controlClass =
+  'type-small min-h-11 w-full border border-line bg-white px-3 py-2 text-navy focus-visible:outline-2';
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<Section id={id} dataSection={dataSection} surface={surface} bordered label={title}>
+  <div class="flex flex-col gap-8" data-workshop-history>
+    <SectionHeading eyebrow={eyebrow} title={title} as="h2">
+      <span
+        slot="action"
+        class="type-small text-secondary tabular-nums"
+        data-workshop-count
+        aria-live="polite"
+      >
+        Showing {total} of {total} {total === 1 ? 'workshop' : 'workshops'}
+      </span>
+    </SectionHeading>
+
+    {
+      total === 0 ? (
+        <EmptyState
+          title="No workshops published yet"
+          description="Published professional development workshops will appear here once they are ready."
+        />
+      ) : (
+        <>
+          <form
+            class="grid grid-cols-1 gap-4 border-y border-line py-5 md:grid-cols-2 lg:grid-cols-12 lg:items-end lg:gap-5"
+            data-workshop-filters
+            role="search"
+            aria-label="Filter workshops"
+          >
+            {years.length > 0 && (
+              <div class="flex flex-col gap-1.5 lg:col-span-3">
+                <label for="workshop-year" class="type-eyebrow text-secondary">Year</label>
+                <select id="workshop-year" name="year" class={controlClass} data-filter-year>
+                  <option value="all">All Years</option>
+                  {years.map((year) => (
+                    <option value={year}>{year}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {locations.length > 0 && (
+              <div class="flex flex-col gap-1.5 lg:col-span-3">
+                <label for="workshop-location" class="type-eyebrow text-secondary">
+                  Province / City
+                </label>
+                <select
+                  id="workshop-location"
+                  name="location"
+                  class={controlClass}
+                  data-filter-location
+                >
+                  <option value="all">All Locations</option>
+                  {locations.map((location) => (
+                    <option value={location}>{location}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {topics.length > 0 && (
+              <div class="flex flex-col gap-1.5 lg:col-span-3">
+                <label for="workshop-topic" class="type-eyebrow text-secondary">Topic</label>
+                <select id="workshop-topic" name="topic" class={controlClass} data-filter-topic>
+                  <option value="all">All Topics</option>
+                  {topics.map((topic) => (
+                    <option value={topic}>{topic}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {organizers.length > 0 && (
+              <div class="flex flex-col gap-1.5 lg:col-span-3">
+                <label for="workshop-organizer" class="type-eyebrow text-secondary">
+                  Organizing Institution
+                </label>
+                <select
+                  id="workshop-organizer"
+                  name="organizer"
+                  class={controlClass}
+                  data-filter-organizer
+                >
+                  <option value="all">All Institutions</option>
+                  {organizers.map((organizer) => (
+                    <option value={organizer}>{organizer}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div class="md:col-span-2 lg:col-span-12">
+              <button
+                type="button"
+                class="type-button inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-transparent px-5 py-2 text-navy transition-colors duration-150 ease-out hover:bg-navy hover:text-white"
+                data-workshop-reset
+              >
+                Reset Filters
+              </button>
+            </div>
+          </form>
+
+          <div class="flex flex-col divide-y divide-line border-b border-line" data-workshop-list>
+            {sorted.map((entry) => {
+              const dateLabel = formatEventDateLabel(entry.data);
+              const year = eventYearValue(entry.data);
+              const location = entry.data.provinceCity?.trim() ?? '';
+              const organizer = entry.data.organizingInstitution?.trim() ?? '';
+              const href = resolveHref(
+                `/teacher-professional-development/workshops/${entry.data.slug ?? entry.id}/`,
+              );
+              const materials = entry.data.materials
+                .map((material) => ({ title: material.title, href: getOptionalDocument(material.path) }))
+                .filter((material) => material.href !== null);
+              return (
+                <article
+                  class="grid grid-cols-1 items-start gap-5 py-6 lg:grid-cols-12 lg:gap-6"
+                  data-workshop-item
+                  data-year={year}
+                  data-location={location}
+                  data-topics={JSON.stringify(entry.data.topics)}
+                  data-organizer={organizer}
+                >
+                  {entry.data.image && (
+                    <div class="lg:col-span-3">
+                      <figure class="border border-line bg-ivory-dark p-2">
+                        <AspectImage
+                          src={entry.data.image}
+                          alt={entry.data.imageAlt ?? entry.data.title}
+                          ratio="16/10"
+                        />
+                      </figure>
+                    </div>
+                  )}
+
+                  <div
+                    class:list={[
+                      'flex max-w-[var(--reading-max)] flex-col gap-2',
+                      entry.data.image ? 'lg:col-span-6' : 'lg:col-span-8',
+                    ]}
+                  >
+                    <span class="type-eyebrow text-gold-dark">
+                      {entry.data.category ?? 'Workshop'}
+                    </span>
+                    <h3 class="type-h4 text-navy text-balance">
+                      <a href={href} class="transition-colors duration-150 ease-out hover:text-gold-dark">
+                        {entry.data.title}
+                      </a>
+                    </h3>
+
+                    {(dateLabel || location || organizer) && (
+                      <p class="type-small text-secondary">
+                        {dateLabel}
+                        {dateLabel && location && <span aria-hidden="true"> · </span>}
+                        {location}
+                        {(dateLabel || location) && organizer && (
+                          <span aria-hidden="true"> · </span>
+                        )}
+                        {organizer}
+                      </p>
+                    )}
+
+                    {entry.data.role && (
+                      <p class="type-small text-charcoal">
+                        <span class="type-eyebrow text-secondary">Role:</span> {entry.data.role}
+                      </p>
+                    )}
+
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">{entry.data.description}</p>
+                    )}
+
+                    {entry.data.topics.length > 0 && (
+                      <p class="type-small text-secondary">
+                        <span class="type-eyebrow text-secondary">Topics:</span>{' '}
+                        {entry.data.topics.join(' · ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:col-span-3 lg:flex-col lg:items-end lg:gap-1">
+                    <a href={href} class={linkActionClass}>
+                      <span>View Workshop</span>
+                      <Icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                    {entry.data.videoLinks.length > 0 && (
+                      <span class="type-small text-secondary tabular-nums">
+                        {entry.data.videoLinks.length}{' '}
+                        {entry.data.videoLinks.length === 1 ? 'Video' : 'Videos'}
+                      </span>
+                    )}
+                    {materials.length > 0 && (
+                      <span class="type-small text-secondary tabular-nums">
+                        {materials.length}{' '}
+                        {materials.length === 1 ? 'Material' : 'Materials'}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div
+            class="flex flex-col items-start gap-4 border border-line bg-white p-6 lg:p-8"
+            data-workshop-empty
+            role="status"
+            hidden
+          >
+            <span class="type-eyebrow text-gold-dark">No Results</span>
+            <h3 class="type-h3 text-navy">No matching workshops found</h3>
+            <p class="type-body max-w-[600px] text-charcoal">
+              Try clearing a filter or choosing a broader year, location, topic, or institution.
+            </p>
+            <button
+              type="button"
+              class="type-button inline-flex min-h-11 items-center justify-center rounded-[var(--radius-btn)] border border-navy bg-navy px-6 py-3 text-white transition-colors duration-150 ease-out hover:bg-navy-light"
+              data-workshop-reset
+            >
+              Reset Filters
+            </button>
+          </div>
+        </>
+      )
+    }
+  </div>
+</Section>
+
+<script>
+  function initWorkshopHistory(): void {
+    const root = document.querySelector<HTMLElement>('[data-workshop-history]');
+    if (!root) return;
+
+    const list = root.querySelector<HTMLElement>('[data-workshop-list]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-workshop-item]'));
+    if (!list || items.length === 0) return;
+
+    const form = root.querySelector<HTMLFormElement>('[data-workshop-filters]');
+    const yearSelect = root.querySelector<HTMLSelectElement>('[data-filter-year]');
+    const locationSelect = root.querySelector<HTMLSelectElement>('[data-filter-location]');
+    const topicSelect = root.querySelector<HTMLSelectElement>('[data-filter-topic]');
+    const organizerSelect = root.querySelector<HTMLSelectElement>('[data-filter-organizer]');
+    const count = root.querySelector<HTMLElement>('[data-workshop-count]');
+    const empty = root.querySelector<HTMLElement>('[data-workshop-empty]');
+
+    const total = items.length;
+
+    function topicsOf(item: HTMLElement): string[] {
+      try {
+        const parsed = JSON.parse(item.dataset.topics ?? '[]');
+        return Array.isArray(parsed) ? parsed.map((value) => String(value)) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function apply(): void {
+      const year = yearSelect?.value ?? 'all';
+      const location = locationSelect?.value ?? 'all';
+      const topic = topicSelect?.value ?? 'all';
+      const organizer = organizerSelect?.value ?? 'all';
+
+      let visible = 0;
+      for (const item of items) {
+        const matchesYear = year === 'all' || item.dataset.year === year;
+        const matchesLocation = location === 'all' || item.dataset.location === location;
+        const matchesTopic = topic === 'all' || topicsOf(item).includes(topic);
+        const matchesOrganizer = organizer === 'all' || item.dataset.organizer === organizer;
+        const matches = matchesYear && matchesLocation && matchesTopic && matchesOrganizer;
+        item.hidden = !matches;
+        if (matches) visible += 1;
+      }
+
+      list.hidden = visible === 0;
+      if (empty) empty.hidden = visible !== 0;
+      if (count) {
+        count.textContent = `Showing ${visible} of ${total} ${total === 1 ? 'workshop' : 'workshops'}`;
+      }
+    }
+
+    function reset(): void {
+      if (yearSelect) yearSelect.value = 'all';
+      if (locationSelect) locationSelect.value = 'all';
+      if (topicSelect) topicSelect.value = 'all';
+      if (organizerSelect) organizerSelect.value = 'all';
+      apply();
+    }
+
+    form?.addEventListener('submit', (event) => event.preventDefault());
+    form?.addEventListener('change', apply);
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-workshop-reset]')
+      .forEach((button) => button.addEventListener('click', reset));
+
+    apply();
+  }
+
+  initWorkshopHistory();
+</script>

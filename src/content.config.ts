@@ -7,6 +7,132 @@ import { glob, file } from 'astro/loaders';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Treat empty or whitespace-only CMS strings like an unset optional field. */
+const emptyToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+const optionalEmail = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+  z.email().nullable().optional(),
+);
+const optionalNullableDate = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+  z.coerce.date().nullable().optional(),
+);
+
+/** Optional text: missing, null, and blank values become undefined. */
+const optionalText = z.preprocess(
+  (value) =>
+    value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+      ? undefined
+      : value,
+  z.string().optional(),
+);
+
+/** Optional count: accepts a number or text; missing, null, and blank become undefined. */
+const optionalCount = z.preprocess(
+  (value) =>
+    value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+      ? undefined
+      : value,
+  z.union([z.number(), z.string()]).optional(),
+);
+
+/** List of non-empty strings; missing and null become an empty list. */
+const stringList = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return [];
+    if (!Array.isArray(value)) return value;
+    return value.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+  },
+  z.array(z.string()).default([]),
+);
+
+const galleryItem = z.object({
+  src: z.string().min(1),
+  alt: z.string().min(1),
+  caption: optionalText,
+});
+
+const galleryList = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return [];
+    if (!Array.isArray(value)) return value;
+    return value.filter(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof (item as { src?: unknown }).src === 'string' &&
+        (item as { src: string }).src.trim() !== '' &&
+        typeof (item as { alt?: unknown }).alt === 'string' &&
+        (item as { alt: string }).alt.trim() !== '',
+    );
+  },
+  z.array(galleryItem).default([]),
+);
+
+const materialItem = z.object({
+  title: z.string().min(1),
+  path: z.string().min(1),
+});
+
+const materialList = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return [];
+    if (!Array.isArray(value)) return value;
+    return value.filter(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof (item as { title?: unknown }).title === 'string' &&
+        (item as { title: string }).title.trim() !== '' &&
+        typeof (item as { path?: unknown }).path === 'string' &&
+        (item as { path: string }).path.trim() !== '',
+    );
+  },
+  z.array(materialItem).default([]),
+);
+
+const partnerItem = z.object({
+  name: z.string().min(1),
+  description: optionalText,
+  location: optionalText,
+});
+
+const partnerList = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return [];
+    if (!Array.isArray(value)) return value;
+    return value.filter(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof (item as { name?: unknown }).name === 'string' &&
+        (item as { name: string }).name.trim() !== '',
+    );
+  },
+  z.array(partnerItem).default([]),
+);
+
+/** Optional editable text section with a title and paragraphs. */
+const pageSection = z
+  .object({
+    title: optionalText,
+    paragraphs: stringList,
+  })
+  .nullable()
+  .optional();
+
+/** Optional expertise section; categories stay empty until the owner confirms them. */
+const expertiseSection = z
+  .object({
+    title: optionalText,
+    paragraphs: stringList,
+    categories: stringList,
+  })
+  .nullable()
+  .optional();
+
 /**
  * Common fields for all Markdown entries.
  * `status` controls CMS publication visibility only.
@@ -26,7 +152,7 @@ const commonFields = {
   updatedDate: z.coerce.date().optional(),
   image: z.string().optional(),
   imageAlt: z.string().optional(),
-  externalUrl: z.url().optional(),
+  externalUrl: optionalUrl,
   documentPath: z.string().optional(),
 };
 
@@ -69,6 +195,13 @@ const professionalExperience = defineCollection({
     responsibilities: z.array(z.string()).default([]),
     contributions: z.array(z.string()).default([]),
     achievements: z.array(z.string()).optional(),
+    /** Mark the entry that supplies employment facts for the AMA case study. */
+    caseStudy: z.preprocess(
+      (value) => (value === null || value === undefined || value === '' ? 'none' : value),
+      z.enum(['none', 'ama']),
+    ),
+    gallery: galleryList,
+    videoLinks: stringList,
   }),
 });
 
@@ -113,10 +246,12 @@ const researchInterests = defineCollection({
 const contentTypes = [
   'thesis',
   'course-paper',
+  'policy-analysis',
   'methodological-reflection',
   'working-paper',
   'research-article',
   'book',
+  'other',
 ] as const;
 
 const scholarlyStatuses = [
@@ -141,7 +276,7 @@ const researchWriting = defineCollection({
     keywords: z.array(z.string()).default([]),
     pdfPath: z.string().optional(),
     doi: z.string().optional(),
-    externalSource: z.url().optional(),
+    externalSource: optionalUrl,
   }),
 });
 
@@ -158,7 +293,7 @@ const booksPublications = defineCollection({
     isbn: z.string().optional(),
     doi: z.string().optional(),
     pdfPath: z.string().optional(),
-    externalSource: z.url().optional(),
+    externalSource: optionalUrl,
   }),
 });
 
@@ -229,6 +364,63 @@ const newsUpdates = defineCollection({
   }),
 });
 
+const workshops = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/workshops' }),
+  schema: z.object({
+    ...commonFields,
+    eventDate: optionalNullableDate,
+    yearLabel: optionalText,
+    provinceCity: optionalText,
+    venueFormat: optionalText,
+    organizingInstitution: optionalText,
+    partnerInstitutions: stringList,
+    targetAudience: optionalText,
+    participantCount: optionalCount,
+    participantCountType: z.preprocess(
+      (value) =>
+        value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+          ? undefined
+          : value,
+      z.enum(['estimated', 'registered', 'actual']).nullable().optional(),
+    ),
+    role: optionalText,
+    duration: optionalText,
+    topics: stringList,
+    keyHighlights: stringList,
+    gallery: galleryList,
+    videoLinks: stringList,
+    materials: materialList,
+  }),
+});
+
+const communityInitiatives = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/community-initiatives' }),
+  schema: z.object({
+    ...commonFields,
+    eventDate: optionalNullableDate,
+    yearLabel: optionalText,
+    location: optionalText,
+    communityServed: optionalText,
+    objectives: stringList,
+    activities: stringList,
+    beneficiaryCount: optionalCount,
+    volunteerCount: optionalCount,
+    countType: z.preprocess(
+      (value) =>
+        value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+          ? undefined
+          : value,
+      z.enum(['estimated', 'actual']).nullable().optional(),
+    ),
+    countNote: optionalText,
+    partners: stringList,
+    outcomes: stringList,
+    gallery: galleryList,
+    videoLinks: stringList,
+    documents: materialList,
+  }),
+});
+
 /* ------------------------------------------------------------------
    Singleton content (YAML in src/data/, one wrapper key per file)
 ------------------------------------------------------------------ */
@@ -272,8 +464,20 @@ const homepage = defineCollection({
     identity: z.string().min(1),
     tagline: z.string().min(1),
     intro: z.string().optional(),
+    /** Homepage-only concise introduction. Kept separate from the About page. */
+    introduction: z
+      .object({
+        eyebrow: z.string().optional(),
+        title: z.string().optional(),
+        paragraphs: z.array(z.string()).default([]),
+      })
+      .nullish(),
     portraitImage: z.string().nullable().optional(),
     portraitAlt: z.string().nullable().optional(),
+    /**
+     * Legacy field. Metrics moved to the shared impact-statistics singleton.
+     * Accepted for backward compatibility only; never rendered on the public site.
+     */
     impactMetrics: z
       .array(
         z.object({
@@ -282,13 +486,35 @@ const homepage = defineCollection({
           note: z.string().optional(),
         }),
       )
-      .default([]),
+      .optional(),
     primaryCta: z
       .object({ label: z.string().min(1), path: z.string().min(1) })
-      .optional(),
+      .nullish(),
     secondaryCta: z
       .object({ label: z.string().min(1), path: z.string().min(1) })
-      .optional(),
+      .nullish(),
+  }),
+});
+
+const impactMetric = z.object({
+  /** Stable metric identifier, for example years-in-education. */
+  id: z.string().regex(slugPattern, 'Use lowercase letters, numbers, and hyphens.'),
+  /** Display value kept as text so values such as 20+, ~3,000, or 120–150 stay intact. */
+  value: z.string().min(1),
+  label: z.string().min(1),
+  note: z.string().nullable().optional(),
+  period: z.string().nullable().optional(),
+  /** Only verified metrics can appear on the public website. */
+  verificationStatus: z.enum(['verified', 'unverified']).default('unverified'),
+  visible: z.boolean().default(false),
+  order: z.number().int().optional(),
+  groups: z.array(z.string()).nullable().optional(),
+});
+
+const impactStatistics = defineCollection({
+  loader: file('src/data/impact-statistics.yaml'),
+  schema: z.object({
+    metrics: z.array(impactMetric).default([]),
   }),
 });
 
@@ -310,7 +536,7 @@ const about = defineCollection({
     paragraphs: z.array(z.string()).default([]),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
-    biography: aboutChapter.optional(),
+    biography: aboutChapter.nullish(),
     journey: aboutChapter
       .extend({
         milestones: z
@@ -323,7 +549,7 @@ const about = defineCollection({
           )
           .default([]),
       })
-      .optional(),
+      .nullish(),
     researchTransition: z
       .object({
         eyebrow: z.string().optional(),
@@ -331,7 +557,7 @@ const about = defineCollection({
         paragraphs: z.array(z.string()).default([]),
         ctaLabel: z.string().optional(),
       })
-      .optional(),
+      .nullish(),
     philosophy: z
       .object({
         eyebrow: z.string().optional(),
@@ -346,7 +572,7 @@ const about = defineCollection({
           )
           .default([]),
       })
-      .optional(),
+      .nullish(),
   }),
 });
 
@@ -355,25 +581,97 @@ const cvSettings = defineCollection({
   schema: z.object({
     documentTitle: z.string().min(1),
     pdfPath: z.string().nullable().optional(),
-    updatedDate: z.coerce.date().nullable().optional(),
+    updatedDate: optionalNullableDate,
   }),
 });
 
 const contactInfo = defineCollection({
   loader: file('src/data/contact.yaml'),
   schema: z.object({
-    email: z.email().nullable().optional(),
-    phone: z.string().nullable().optional(),
-    location: z.string().nullable().optional(),
-    profiles: z
-      .array(
-        z.object({
-          label: z.string().min(1),
-          url: z.url(),
-          verified: z.boolean().default(false),
-        }),
-      )
-      .default([]),
+    email: optionalEmail,
+    profiles: z.preprocess(
+      (value) => {
+        if (value === undefined || value === null) return [];
+        if (!Array.isArray(value)) return value;
+        return value.filter(
+          (item) =>
+            item &&
+            typeof item === 'object' &&
+            typeof (item as { label?: unknown }).label === 'string' &&
+            (item as { label: string }).label.trim() !== '' &&
+            typeof (item as { url?: unknown }).url === 'string' &&
+            (item as { url: string }).url.trim() !== '',
+        );
+      },
+      z
+        .array(
+          z.object({
+            label: z.string().min(1),
+            url: z.url(),
+            verified: z.boolean().default(false),
+          }),
+        )
+        .default([]),
+    ),
+  }),
+});
+
+const ama = defineCollection({
+  loader: file('src/data/ama.yaml'),
+  schema: z.object({
+    eyebrow: optionalText,
+    title: z.string().min(1),
+    introHeading: optionalText,
+    introParagraphs: stringList,
+    institutionalProfile: pageSection,
+    leadershipManagement: pageSection,
+    academicQuality: pageSection,
+    peopleCulture: pageSection,
+    institutionalDevelopment: pageSection,
+    serviceExcellence: pageSection,
+    communityEngagement: pageSection,
+    selectedInitiatives: stringList,
+    achievements: stringList,
+    reflections: pageSection,
+  }),
+});
+
+const teacherProfessionalDevelopment = defineCollection({
+  loader: file('src/data/teacher-professional-development.yaml'),
+  schema: z.object({
+    eyebrow: optionalText,
+    title: z.string().min(1),
+    heading: optionalText,
+    overview: pageSection,
+    professionalImpact: pageSection,
+    institutionalPartnerships: z
+      .object({
+        title: optionalText,
+        paragraphs: stringList,
+        partners: partnerList,
+      })
+      .nullable()
+      .optional(),
+    trainingExpertise: expertiseSection,
+    gallery: galleryList,
+    videoLinks: stringList,
+    materials: materialList,
+  }),
+});
+
+const uomMamXanh = defineCollection({
+  loader: file('src/data/uom-mam-xanh.yaml'),
+  schema: z.object({
+    eyebrow: optionalText,
+    title: z.string().min(1),
+    subtitle: optionalText,
+    overview: pageSection,
+    foundingMission: pageSection,
+    communityEngagement: pageSection,
+    communityImpact: pageSection,
+    founderReflections: pageSection,
+    gallery: galleryList,
+    videoLinks: stringList,
   }),
 });
 
@@ -388,10 +686,16 @@ export const collections = {
   photoAlbums,
   videos,
   newsUpdates,
+  workshops,
+  communityInitiatives,
   siteSettings,
   profile,
   homepage,
   about,
+  impactStatistics,
   cvSettings,
   contactInfo,
+  ama,
+  teacherProfessionalDevelopment,
+  uomMamXanh,
 };

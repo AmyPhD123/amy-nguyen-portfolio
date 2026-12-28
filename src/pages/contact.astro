@@ -26,25 +26,10 @@ const academicName = profile?.academicName ?? settings?.academicName ?? 'Thi Tra
 const displayName = profile?.name ?? 'Amy Nguyen';
 
 const inquiryAreas = [
-  {
-    title: 'Academic Conversations',
-    description:
-      'Discussions with faculty, doctoral committees, and scholars on educational leadership and institutional governance.',
-  },
-  {
-    title: 'Research Collaboration',
-    description:
-      'Joint inquiry in AI-enabled governance, organizational capacity, and higher education equity.',
-  },
-  {
-    title: 'Professional Inquiries',
-    description: 'Institutional advisory, speaking invitations, and leadership consultations.',
-  },
-  {
-    title: 'Educational Initiatives',
-    description:
-      'Teacher professional development partnerships and community-centered learning programs.',
-  },
+  'Academic Conversations',
+  'Research Collaboration',
+  'Professional Inquiries',
+  'Educational Initiatives',
 ];
 
 const linkActionClass =
@@ -91,8 +76,7 @@ const linkActionClass =
                   : 'border-t border-line',
               ]}
             >
-              <h3 class="type-h4 text-navy">{area.title}</h3>
-              <p class="type-small text-pretty text-secondary">{area.description}</p>
+              <h3 class="type-h4 text-navy">{area}</h3>
             </article>
           ))}
         </div>

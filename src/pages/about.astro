@@ -81,6 +81,12 @@ const transition = about?.researchTransition;
 const transitionParagraphs = (transition?.paragraphs ?? []).filter((p) => p.trim().length > 0);
 const showTransition = Boolean(transition && transitionParagraphs.length > 0);
 const featuredThemes = researchInterests.slice(0, 3);
+const themeGridClass =
+  featuredThemes.length === 1
+    ? 'grid max-w-[720px] grid-cols-1 gap-6 border-t border-navy-light pt-6'
+    : featuredThemes.length === 2
+      ? 'grid grid-cols-1 gap-6 border-t border-navy-light pt-6 sm:grid-cols-2'
+      : 'grid grid-cols-1 gap-6 border-t border-navy-light pt-6 sm:grid-cols-3';
 const researchHref = isRouteAvailable('/research/interests/', availability)
   ? resolveHref('/research/interests/')
   : null;
@@ -216,7 +222,7 @@ const contactCtaHref = contactPageHref ?? emailLink;
         class="border-y border-navy-dark"
       >
         {featuredThemes.length > 0 && (
-          <div class="grid grid-cols-1 gap-6 border-t border-navy-light pt-6 sm:grid-cols-3">
+          <div class={themeGridClass}>
             {featuredThemes.map((theme) => (
               <div class="flex flex-col gap-1 border-t border-gold-light pt-4">
                 <h3 class="type-h4 text-white text-balance">{theme.data.title}</h3>

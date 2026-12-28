@@ -1,0 +1,405 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import ImpactStatistics from '../../components/ImpactStatistics.astro';
+import WorkshopHistory from '../../components/WorkshopHistory.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getTeacherProfessionalDevelopment,
+  getPublishedEntries,
+  getOptionalDocument,
+  getSafeVideoLinks,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref, resolveHref } from '../../lib/navigation';
+import { eventYearValue, formatEventDateLabel } from '../../lib/academic';
+
+const tpd = await getTeacherProfessionalDevelopment();
+const workshops = await getPublishedEntries('workshops');
+const availability = await getContentAvailability();
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+
+const overviewParagraphs = (tpd?.overview?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const overviewTitle = tpd?.overview?.title?.trim() || 'Overview';
+
+const impactParagraphs = (tpd?.professionalImpact?.paragraphs ?? []).filter(
+  (p) => p.trim().length > 0,
+);
+const impactTitle = tpd?.professionalImpact?.title?.trim() || 'Professional Impact';
+
+const partnerships = tpd?.institutionalPartnerships;
+const partnershipParagraphs = (partnerships?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const partners = partnerships?.partners ?? [];
+const showPartnerships = partnershipParagraphs.length > 0 || partners.length > 0;
+
+const expertise = tpd?.trainingExpertise;
+const expertiseParagraphs = (expertise?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const expertiseCategories = expertise?.categories ?? [];
+const showExpertise = expertiseParagraphs.length > 0 || expertiseCategories.length > 0;
+
+const featured = [...workshops]
+  .filter((entry) => entry.data.featured)
+  .sort((a, b) => {
+    const yearA = Number(eventYearValue(a.data)) || 0;
+    const yearB = Number(eventYearValue(b.data)) || 0;
+    if (yearA !== yearB) return yearB - yearA;
+    return (a.data.order ?? Number.POSITIVE_INFINITY) - (b.data.order ?? Number.POSITIVE_INFINITY);
+  })
+  .slice(0, 8);
+
+const gallery = tpd?.gallery ?? [];
+const videos = getSafeVideoLinks(tpd?.videoLinks ?? []);
+const materials = (tpd?.materials ?? [])
+  .map((material) => ({ title: material.title, href: getOptionalDocument(material.path) }))
+  .filter((material): material is { title: string; href: string } => material.href !== null);
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={tpd?.title ?? 'Teacher Professional Development'}
+  noindex={!availability.teacherProfessionalDevelopment}
+  description="Teacher professional development: training engagements, institutional partnerships, and workshops for educators."
+>
+  <!-- TPD-S01 — Page Introduction -->
+  <PageIntro
+    id="tpd-s01"
+    dataSection="tpd-s01"
+    eyebrow={tpd?.eyebrow ?? 'Teacher Professional Development'}
+    title={tpd?.title ?? 'Teacher Professional Development'}
+    subtitle={tpd?.heading?.trim() || 'Empowering Educators, Advancing Education'}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'Teacher Professional Development' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- TPD-S02 — Overview -->
+  {
+    overviewParagraphs.length > 0 && (
+      <Section id="tpd-s02" dataSection="tpd-s02" surface="white" bordered label={overviewTitle}>
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow={overviewTitle} title={overviewTitle} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {overviewParagraphs.map((paragraph, index) => (
+              <p
+                class:list={[
+                  index === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Shared workshop impact statistics (verified and visible only) -->
+  <ImpactStatistics
+    id="tpd-impact-metrics"
+    group="teacher-professional-development"
+    heading="Workshop Impact"
+  />
+
+  <!-- TPD-S03 — Professional Impact -->
+  {
+    impactParagraphs.length > 0 && (
+      <Section id="tpd-s03" dataSection="tpd-s03" surface="ivory" bordered label={impactTitle}>
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow={impactTitle} title={impactTitle} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {impactParagraphs.map((paragraph, index) => (
+              <p
+                class:list={[
+                  index === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- TPD-S04 — Institutional Partnerships -->
+  {
+    showPartnerships && (
+      <Section
+        id="tpd-s04"
+        dataSection="tpd-s04"
+        surface="white"
+        bordered
+        label="Institutional Partnerships"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Institutional Partnerships"
+            title={partnerships?.title?.trim() || 'Institutional Partnerships'}
+            as="h2"
+          />
+
+          {partnershipParagraphs.length > 0 && (
+            <div class="flex max-w-[var(--reading-max)] flex-col gap-4" data-motion="text-block">
+              {partnershipParagraphs.map((paragraph) => (
+                <p class="type-body text-pretty text-charcoal">{paragraph}</p>
+              ))}
+            </div>
+          )}
+
+          {partners.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {partners.map((partner) => (
+                <article class="flex flex-col gap-2 border-t border-gold pt-5">
+                  <h3 class="type-h4 text-navy text-balance">{partner.name}</h3>
+                  {partner.location && (
+                    <span class="type-small text-secondary">{partner.location}</span>
+                  )}
+                  {partner.description && (
+                    <p class="type-small text-pretty text-charcoal">{partner.description}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- TPD-S05 — Training Expertise -->
+  {
+    showExpertise && (
+      <Section
+        id="tpd-s05"
+        dataSection="tpd-s05"
+        surface="ivory"
+        bordered
+        label="Training Expertise"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Training Expertise"
+            title={expertise?.title?.trim() || 'Training Expertise'}
+            as="h2"
+          />
+
+          {expertiseCategories.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {expertiseCategories.map((category) => (
+                <article class="flex flex-col gap-2 border-t border-gold pt-5">
+                  <h3 class="type-h4 text-navy text-balance">{category}</h3>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {expertiseParagraphs.length > 0 && (
+            <div class="flex max-w-[var(--reading-max)] flex-col gap-4" data-motion="text-block">
+              {expertiseParagraphs.map((paragraph) => (
+                <p class="type-body text-pretty text-charcoal">{paragraph}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- TPD-S06 — Featured Workshops -->
+  {
+    featured.length > 0 && (
+      <Section
+        id="tpd-s06"
+        dataSection="tpd-s06"
+        surface="white"
+        bordered
+        label="Featured Workshops"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Featured Workshops" title="Featured Workshops" as="h2" />
+
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featured.map((entry) => {
+              const dateLabel = formatEventDateLabel(entry.data);
+              const href = resolveHref(
+                `/teacher-professional-development/workshops/${entry.data.slug ?? entry.id}/`,
+              );
+              return (
+                <article class="flex flex-col gap-4 border border-line bg-ivory-light p-5 lg:p-6">
+                  {entry.data.image && (
+                    <AspectImage
+                      src={entry.data.image}
+                      alt={entry.data.imageAlt ?? entry.data.title}
+                      ratio="16/10"
+                    />
+                  )}
+                  <div class="flex flex-col gap-2">
+                    <span class="type-eyebrow text-gold-dark">
+                      {entry.data.category ?? 'Featured Workshop'}
+                    </span>
+                    <h3 class="type-h4 text-navy text-balance">
+                      <a
+                        href={href}
+                        class="transition-colors duration-150 ease-out hover:text-gold-dark"
+                      >
+                        {entry.data.title}
+                      </a>
+                    </h3>
+                    {(dateLabel || entry.data.provinceCity || entry.data.organizingInstitution) && (
+                      <p class="type-small text-secondary">
+                        {dateLabel}
+                        {dateLabel && entry.data.provinceCity && (
+                          <span aria-hidden="true"> · </span>
+                        )}
+                        {entry.data.provinceCity}
+                        {(dateLabel || entry.data.provinceCity) &&
+                          entry.data.organizingInstitution && (
+                            <span aria-hidden="true"> · </span>
+                          )}
+                        {entry.data.organizingInstitution}
+                      </p>
+                    )}
+                    {entry.data.description && (
+                      <p class="type-small text-pretty text-charcoal">
+                        {entry.data.description}
+                      </p>
+                    )}
+                  </div>
+                  <div class="mt-auto pt-1">
+                    <a href={href} class={linkActionClass}>
+                      <span>View Workshop</span>
+                      <Icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- TPD-S07 — Workshop History -->
+  {
+    workshops.length > 0 && (
+      <WorkshopHistory
+        id="tpd-s07"
+        dataSection="tpd-s07"
+        entries={workshops}
+        surface={featured.length > 0 ? 'ivory' : 'white'}
+      />
+    )
+  }
+
+  <!-- TPD-S08 — Photo & Video Gallery -->
+  {
+    (gallery.length > 0 || videos.length > 0) && (
+      <Section
+        id="tpd-s08"
+        dataSection="tpd-s08"
+        surface="white"
+        bordered
+        label="Photo & Video Gallery"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Photo & Video Gallery"
+            title="Photo & Video Gallery"
+            as="h2"
+          />
+
+          {gallery.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((photo) => (
+                <figure class="flex flex-col gap-3 border border-line bg-white p-4">
+                  <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                  {photo.caption && (
+                    <figcaption class="type-small border-t border-line pt-3 text-secondary">
+                      {photo.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <ul class="flex flex-col gap-2.5 border-t border-line pt-6">
+              {videos.map((video, index) => (
+                <li>
+                  <a
+                    href={video}
+                    class={linkActionClass}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+                    <Icon name="external-link" class="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- TPD-S09 — Selected Training Materials -->
+  {
+    materials.length > 0 && (
+      <Section
+        id="tpd-s09"
+        dataSection="tpd-s09"
+        surface="ivory"
+        bordered
+        label="Selected Training Materials"
+      >
+        <div class="flex flex-col gap-8">
+          <SectionHeading
+            eyebrow="Selected Training Materials"
+            title="Selected Training Materials"
+            as="h2"
+          />
+          <ul class="flex flex-col divide-y divide-line border-y border-line">
+            {materials.map((material) => (
+              <li class="py-4">
+                <a href={material.href} class={linkActionClass}>
+                  <Icon name="file-down" class="h-4 w-4" />
+                  <span>{material.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Related Academic Resources -->
+  <RelatedResources exclude={['/teacher-professional-development/']} surface="white" />
+
+  <!-- Contact CTA -->
+  {
+    contactCtaHref && <ContactCta surface="ivory" href={contactCtaHref} />
+  }
+</BaseLayout>

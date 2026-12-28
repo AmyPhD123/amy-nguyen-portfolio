@@ -28,7 +28,10 @@ export type ContentKey =
   | 'videos'
   | 'newsUpdates'
   | 'media'
-  | 'cvDocument';
+  | 'cvDocument'
+  | 'ama'
+  | 'teacherProfessionalDevelopment'
+  | 'communityEngagement';
 
 export type ContentAvailability = Partial<Record<ContentKey, boolean>>;
 
@@ -44,11 +47,15 @@ export interface NavRoute {
 export interface NavChild extends NavRoute {
   /** Optional content section that must have published entries. */
   requires?: ContentKey;
+  /** Extra child route prefixes that keep this item active (for example detail pages). */
+  matchPaths?: string[];
 }
 
 export interface NavItem extends NavRoute {
   /** Optional content section that must have published entries. */
   requires?: ContentKey;
+  /** Extra route prefixes that keep this item active (for nested routes outside its path). */
+  matchPaths?: string[];
   children?: NavChild[];
 }
 
@@ -85,9 +92,13 @@ export const navigation: NavItem[] = [
     path: '/experience/',
     published: true,
     requires: 'professionalExperience',
+    matchPaths: ['/professional-experience/', '/teacher-professional-development/', '/community-engagement/'],
     children: [
       { id: 'professional-experience', label: 'Professional Experience', path: '/experience/', published: true, requires: 'professionalExperience' },
+      { id: 'ama', label: 'AMA', path: '/professional-experience/ama/', published: true, requires: 'ama' },
+      { id: 'teacher-professional-development', label: 'Teacher Professional Development', path: '/teacher-professional-development/', published: true, requires: 'teacherProfessionalDevelopment', matchPaths: ['/teacher-professional-development/workshops/'] },
       { id: 'leadership-impact', label: 'Leadership & Impact', path: '/experience/leadership/', published: true, requires: 'leadershipImpact' },
+      { id: 'community-engagement', label: 'Community Engagement', path: '/community-engagement/uom-mam-xanh/', published: true, requires: 'communityEngagement' },
       { id: 'honors-recognition', label: 'Honors & Recognition', path: '/experience/honors/', published: true, requires: 'honorsRecognition' },
     ],
   },
@@ -211,14 +222,19 @@ export function getNavigation(
         label: child.label,
         path: child.path,
         href: resolveHref(child.path),
-        active: child.path === currentPath,
+        active:
+          child.path === currentPath ||
+          (child.matchPaths ?? []).some((prefix) => isRouteActive(currentPath, prefix)),
       }));
 
     const itemVisible = item.published && isAvailable(item, availability);
 
     if (!itemVisible && children.length === 0) return [];
 
-    const itemActive = itemVisible && isRouteActive(currentPath, item.path);
+    const itemActive =
+      itemVisible &&
+      (isRouteActive(currentPath, item.path) ||
+        (item.matchPaths ?? []).some((prefix) => isRouteActive(currentPath, prefix)));
 
     return [
       {

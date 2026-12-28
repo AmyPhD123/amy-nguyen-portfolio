@@ -3,27 +3,25 @@ homepage:
   heading: Amy Nguyen
   subheading: Thi Tra My Nguyen
   eyebrow: Education · Leadership · Research
-  intro: With over two decades of experience in education, teacher professional
-    development, and institutional leadership, I bring a practice-informed
-    perspective to academic research. My research interests focus on
-    institutional governance, organizational capacity, and the responsible
-    integration of artificial intelligence in higher education.
+  intro: Educator, founder, and educational leader with over two decades of
+    experience in teaching, academic management, and institutional leadership. I
+    am pursuing graduate study in the United States while connecting professional
+    experience with academic inquiry.
   portraitAlt: Professional portrait of Amy Nguyen
   primaryCta:
     label: Explore Research
     path: /research/interests/
   tagline: Education. Leadership. Research. Impact.
-  impactMetrics:
-    - value: 20+
-      label: Years in Education
-    - value: 10+
-      label: Years in Educational Leadership
-    - value: "38"
-      label: Teacher Development Workshops
-    - value: ~3,000
-      label: Teacher Participations
-    - value: 120–150
-      label: Staff & Educators Managed at AMA
-    - value: 2,000+
-      label: Learners at AMA
+  introduction:
+    eyebrow: PROFESSIONAL OVERVIEW
+    title: Practice-Informed Leadership in Education
+    paragraphs:
+      - I am an educator, founder, and educational leader whose work spans
+        teaching, academic management, and institutional leadership. My career
+        has focused on supporting educators, developing learning programs, and
+        strengthening the capacity of educational organizations.
+      - Today, I continue my graduate education in the United States while
+        bringing my professional experience into academic inquiry. My current
+        focus connects leadership practice, organizational capacity, and
+        institutional effectiveness in higher education.
   identity: Educator · Founder · Educational Leader · Aspiring Researcher

@@ -1,0 +1,351 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getUomMamXanh,
+  getPublishedEntries,
+  getOptionalDocument,
+  getSafeVideoLinks,
+  getVerifiedContactLinks,
+  getContentAvailability,
+  getFeatured,
+  sortByDisplayOrder,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { eventYearValue, formatEventDateLabel } from '../../lib/academic';
+
+const page = await getUomMamXanh();
+const activityEntries = await getPublishedEntries('communityInitiatives');
+const featuredActivities = getFeatured(activityEntries);
+const activities = [...featuredActivities, ...sortByDisplayOrder(activityEntries.filter((e) => !e.data.featured))];
+
+const availability = await getContentAvailability();
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+
+const narrativeSections = [
+  { key: 'overview', label: 'Initiative Overview', section: page?.overview },
+  { key: 'founding-mission', label: 'Founding & Mission', section: page?.foundingMission },
+  { key: 'community-engagement', label: 'Community Engagement', section: page?.communityEngagement },
+  { key: 'community-impact', label: 'Community Impact', section: page?.communityImpact },
+  { key: 'founder-reflections', label: 'Founder Reflections', section: page?.founderReflections },
+]
+  .filter((item) => (item.section?.paragraphs ?? []).some((p) => p.trim().length > 0))
+  .map((item, index) => ({
+    key: item.key,
+    title: item.section?.title?.trim() || item.label,
+    paragraphs: (item.section?.paragraphs ?? []).filter((p) => p.trim().length > 0),
+    surface: index % 2 === 0 ? 'white' : 'ivory',
+  }));
+
+const gallery = page?.gallery ?? [];
+const videos = getSafeVideoLinks(page?.videoLinks ?? []);
+
+const countTypeLabel: Record<string, string> = {
+  estimated: 'Estimated',
+  actual: 'Actual',
+};
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={page?.title ?? 'Uom Mam Xanh — Community Outreach (2011–2019)'}
+  noindex={!availability.communityEngagement}
+  description="Uom Mam Xanh — a grassroots educational and community outreach initiative founded and coordinated by Amy Nguyen (2011–2019)."
+>
+  <!-- OMMX-S01 — Page Introduction -->
+  <PageIntro
+    id="ommx-s01"
+    dataSection="ommx-s01"
+    eyebrow={page?.eyebrow ?? 'Community Engagement'}
+    title={page?.title ?? 'Uom Mam Xanh — Community Outreach (2011–2019)'}
+    subtitle={page?.subtitle ?? 'A Grassroots Educational and Community Outreach Initiative'}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'Community Engagement' },
+    ]}
+    surface="ivory"
+  />
+
+  <!-- Editable narrative sections (empty sections stay hidden) -->
+  {
+    narrativeSections.map((section, index) => (
+      <Section
+        id={`ommx-section-${index + 1}`}
+        surface={section.surface as 'ivory' | 'white'}
+        bordered
+        label={section.title}
+      >
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow={section.title} title={section.title} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {section.paragraphs.map((paragraph, pIndex) => (
+              <p
+                class:list={[
+                  pIndex === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </Section>
+    ))
+  }
+
+  <!-- Selected Outreach Activities -->
+  {
+    activities.length > 0 && (
+      <Section
+        id="ommx-activities"
+        surface="white"
+        bordered
+        label="Selected Outreach Activities"
+      >
+        <div class="flex flex-col gap-10">
+          <SectionHeading
+            eyebrow="Selected Outreach Activities"
+            title="Selected Outreach Activities"
+            as="h2"
+          />
+
+          <div class="flex flex-col divide-y divide-line border-y border-line">
+            {activities.map((entry) => {
+              const dateLabel = formatEventDateLabel(entry.data);
+              const year = eventYearValue(entry.data);
+              const documents = (entry.data.documents ?? [])
+                .map((document) => ({
+                  title: document.title,
+                  href: getOptionalDocument(document.path),
+                }))
+                .filter((document) => document.href !== null);
+              const entryVideos = getSafeVideoLinks(entry.data.videoLinks);
+              const beneficiary =
+                entry.data.beneficiaryCount !== undefined && entry.data.beneficiaryCount !== ''
+                  ? String(entry.data.beneficiaryCount)
+                  : '';
+              const volunteers =
+                entry.data.volunteerCount !== undefined && entry.data.volunteerCount !== ''
+                  ? String(entry.data.volunteerCount)
+                  : '';
+              const countType = entry.data.countType
+                ? countTypeLabel[entry.data.countType] ?? entry.data.countType
+                : '';
+              return (
+                <article class="grid grid-cols-1 gap-4 py-8 lg:grid-cols-12 lg:gap-6">
+                  <div class="flex flex-col gap-2 lg:col-span-4">
+                    {entry.data.category && (
+                      <span class="type-eyebrow text-gold-dark">{entry.data.category}</span>
+                    )}
+                    {dateLabel && (
+                      <span class="type-small text-secondary tabular-nums">{dateLabel}</span>
+                    )}
+                    {entry.data.location && (
+                      <span class="type-small text-charcoal">{entry.data.location}</span>
+                    )}
+                    {entry.data.communityServed && (
+                      <span class="type-small text-charcoal">
+                        <span class="type-eyebrow text-secondary">Community:</span>{' '}
+                        {entry.data.communityServed}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="flex max-w-[var(--reading-max)] flex-col gap-4 lg:col-span-8">
+                    <h3 class="type-h3 text-navy text-balance">{entry.data.title}</h3>
+
+                    {entry.data.description && (
+                      <p class="type-body text-pretty text-charcoal">{entry.data.description}</p>
+                    )}
+
+                    {entry.data.objectives.length > 0 && (
+                      <div class="flex flex-col gap-2">
+                        <span class="type-eyebrow text-secondary">Objectives</span>
+                        <ul class="flex flex-col gap-1.5">
+                          {entry.data.objectives.map((item) => (
+                            <li class="flex gap-2.5 type-small text-charcoal">
+                              <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {entry.data.activities.length > 0 && (
+                      <div class="flex flex-col gap-2">
+                        <span class="type-eyebrow text-secondary">Activities</span>
+                        <ul class="flex flex-col gap-1.5">
+                          {entry.data.activities.map((item) => (
+                            <li class="flex gap-2.5 type-small text-charcoal">
+                              <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {(beneficiary || volunteers || entry.data.countNote) && (
+                      <div class="flex flex-col gap-1 border-y border-line py-3">
+                        {(beneficiary || volunteers) && (
+                          <p class="type-small text-charcoal tabular-nums">
+                            {beneficiary && (
+                              <span>
+                                Beneficiaries: {beneficiary}
+                                {countType ? ` (${countType.toLowerCase()})` : ''}
+                              </span>
+                            )}
+                            {beneficiary && volunteers && (
+                              <span aria-hidden="true"> · </span>
+                            )}
+                            {volunteers && (
+                              <span>
+                                Volunteers: {volunteers}
+                                {countType ? ` (${countType.toLowerCase()})` : ''}
+                              </span>
+                            )}
+                          </p>
+                        )}
+                        {entry.data.countNote && (
+                          <p class="type-small text-secondary">{entry.data.countNote}</p>
+                        )}
+                      </div>
+                    )}
+
+                    {entry.data.outcomes.length > 0 && (
+                      <div class="flex flex-col gap-2">
+                        <span class="type-eyebrow text-secondary">Outcomes</span>
+                        <ul class="flex flex-col gap-1.5">
+                          {entry.data.outcomes.map((item) => (
+                            <li class="flex gap-2.5 type-small text-charcoal">
+                              <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {entry.data.partners.length > 0 && (
+                      <p class="type-small text-secondary">
+                        <span class="type-eyebrow text-secondary">Partners:</span>{' '}
+                        {entry.data.partners.join(', ')}
+                      </p>
+                    )}
+
+                    {entry.data.gallery.length > 0 && (
+                      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {entry.data.gallery.map((photo) => (
+                          <figure class="flex flex-col gap-2 border border-line bg-white p-3">
+                            <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                            {photo.caption && (
+                              <figcaption class="type-small text-secondary">
+                                {photo.caption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        ))}
+                      </div>
+                    )}
+
+                    {(entryVideos.length > 0 || documents.length > 0) && (
+                      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        {entryVideos.map((video, index) => (
+                          <a
+                            href={video}
+                            class={linkActionClass}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span>View Video {entryVideos.length > 1 ? index + 1 : ''}</span>
+                            <Icon name="external-link" class="h-4 w-4" />
+                          </a>
+                        ))}
+                        {documents.map((document) => (
+                          <a href={document.href as string} class={linkActionClass}>
+                            <Icon name="file-down" class="h-4 w-4" />
+                            <span>{document.title}</span>
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    {year && !dateLabel && (
+                      <span class="type-small text-secondary tabular-nums">{year}</span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Photo & Media Gallery -->
+  {
+    (gallery.length > 0 || videos.length > 0) && (
+      <Section id="ommx-gallery" surface="ivory" bordered label="Photo & Media Gallery">
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Photo & Media Gallery" title="Photo & Media Gallery" as="h2" />
+
+          {gallery.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((photo) => (
+                <figure class="flex flex-col gap-3 border border-line bg-white p-4">
+                  <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                  {photo.caption && (
+                    <figcaption class="type-small border-t border-line pt-3 text-secondary">
+                      {photo.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <ul class="flex flex-col gap-2.5 border-t border-line pt-6">
+              {videos.map((video, index) => (
+                <li>
+                  <a
+                    href={video}
+                    class={linkActionClass}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+                    <Icon name="external-link" class="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Related Academic Resources -->
+  <RelatedResources exclude={['/community-engagement/uom-mam-xanh/']} surface="white" />
+
+  <!-- Contact CTA -->
+  {
+    contactCtaHref && <ContactCta surface="ivory" href={contactCtaHref} />
+  }
+</BaseLayout>

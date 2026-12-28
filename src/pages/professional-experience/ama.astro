@@ -1,0 +1,335 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Section from '../../components/Section.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import AspectImage from '../../components/AspectImage.astro';
+import Icon from '../../components/Icon.astro';
+import ImpactStatistics from '../../components/ImpactStatistics.astro';
+import RelatedResources from '../../components/RelatedResources.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import {
+  getAmaContent,
+  getPublishedEntries,
+  getOptionalDocument,
+  getSafeVideoLinks,
+  getVerifiedContactLinks,
+  getContentAvailability,
+} from '../../lib/content';
+import { getContactPageHref } from '../../lib/navigation';
+import { formatExperiencePeriod, sortProfessionalExperienceDesc } from '../../lib/academic';
+
+const ama = await getAmaContent();
+const experience = await getPublishedEntries('professionalExperience');
+const record =
+  sortProfessionalExperienceDesc(experience).find(
+    (entry) => entry.data.caseStudy === 'ama' || entry.data.slug === 'ama',
+  ) ?? null;
+
+const availability = await getContentAvailability();
+const contactLinks = await getVerifiedContactLinks();
+const contactPageHref = getContactPageHref();
+const emailLink = contactLinks.find((link) => link.kind === 'email')?.href ?? null;
+const contactCtaHref = contactPageHref ?? emailLink;
+
+const introParagraphs = (ama?.introParagraphs ?? []).filter((p) => p.trim().length > 0);
+const recordPeriod = record ? formatExperiencePeriod(record.data) : '';
+const recordDoc = getOptionalDocument(record?.data.documentPath);
+const recordResponsibilities = record?.data.responsibilities ?? [];
+const recordContributions = record?.data.contributions ?? [];
+
+const recordImage = record?.data.image
+  ? [{ src: record.data.image, alt: record.data.imageAlt ?? record.data.organization }]
+  : [];
+const gallery = [...recordImage, ...(record?.data.gallery ?? [])];
+const videos = getSafeVideoLinks(record?.data.videoLinks ?? []);
+
+const asideRows = record
+  ? [
+      record.data.role ? { label: 'Role', value: record.data.role } : null,
+      record.data.organization ? { label: 'Organization', value: record.data.organization } : null,
+      recordPeriod ? { label: 'Period', value: recordPeriod } : null,
+      record.data.location ? { label: 'Location', value: record.data.location } : null,
+    ].filter((row): row is { label: string; value: string } => row !== null)
+  : [];
+const hasAside = asideRows.length > 0 || recordDoc !== null;
+
+const narrativeSections = [
+  { key: 'institutional-profile', label: 'Institutional Profile', section: ama?.institutionalProfile },
+  { key: 'leadership-management', label: 'Leadership & Management', section: ama?.leadershipManagement },
+  { key: 'academic-quality', label: 'Academic Quality', section: ama?.academicQuality },
+  { key: 'people-culture', label: 'People & Organizational Culture', section: ama?.peopleCulture },
+  { key: 'institutional-development', label: 'Institutional Development', section: ama?.institutionalDevelopment },
+  { key: 'service-excellence', label: 'Service Excellence', section: ama?.serviceExcellence },
+  { key: 'community-engagement', label: 'Community Engagement', section: ama?.communityEngagement },
+]
+  .filter((item) => (item.section?.paragraphs ?? []).some((p) => p.trim().length > 0))
+  .map((item, index) => ({
+    key: item.key,
+    title: item.section?.title?.trim() || item.label,
+    paragraphs: (item.section?.paragraphs ?? []).filter((p) => p.trim().length > 0),
+    surface: index % 2 === 0 ? 'ivory' : 'white',
+  }));
+
+const initiatives = (ama?.selectedInitiatives ?? []).filter((p) => p.trim().length > 0);
+const achievements = [
+  ...(ama?.achievements ?? []),
+  ...(record?.data.achievements ?? []),
+].filter((p) => p.trim().length > 0);
+const reflections = (ama?.reflections?.paragraphs ?? []).filter((p) => p.trim().length > 0);
+const reflectionTitle = ama?.reflections?.title?.trim() || 'Leadership Reflections';
+
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+<BaseLayout
+  title={ama?.title ?? 'AMA — Educational Leadership & Institutional Management'}
+  noindex={!availability.ama}
+  description="Educational leadership and institutional management at AMA: academic quality, organizational culture, staff development, service excellence, and community engagement."
+>
+  <!-- AMA-S01 — Page Introduction -->
+  <PageIntro
+    id="ama-s01"
+    dataSection="ama-s01"
+    eyebrow={ama?.eyebrow ?? 'Educational Leadership & Institutional Management'}
+    title={ama?.title ?? 'AMA — Educational Leadership & Institutional Management'}
+    breadcrumbs={[
+      { label: 'Home', path: '/' },
+      { label: 'Experience', path: '/experience/' },
+      { label: 'AMA' },
+    ]}
+    surface="ivory"
+    hasAside={hasAside}
+  >
+    {
+      hasAside && (
+        <div slot="aside">
+          <aside
+            class="flex flex-col gap-4 border border-line bg-white p-6"
+            aria-label="Employment details"
+          >
+            {asideRows.map((row) => (
+              <div class="flex flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <span class="type-eyebrow text-secondary">{row.label}</span>
+                <span class="type-small text-charcoal">{row.value}</span>
+              </div>
+            ))}
+            {recordDoc && (
+              <div class="border-t border-line pt-3">
+                <a href={recordDoc} class={linkActionClass}>
+                  <Icon name="file-down" class="h-4 w-4" />
+                  <span>View Document</span>
+                </a>
+              </div>
+            )}
+          </aside>
+        </div>
+      )
+    }
+  </PageIntro>
+
+  <!-- AMA-S02 — Leadership Overview -->
+  {
+    introParagraphs.length > 0 && (
+      <Section id="ama-s02" dataSection="ama-s02" surface="white" bordered label="Leadership Overview">
+        <div class="flex flex-col gap-8">
+          <SectionHeading
+            eyebrow="Leadership Overview"
+            title={ama?.introHeading?.trim() || 'Building Educational Excellence Through Institutional Leadership'}
+            as="h2"
+          />
+
+          <div class="flex max-w-[var(--reading-max)] flex-col gap-4" data-motion="text-block">
+            {introParagraphs.map((paragraph, index) => (
+              <p
+                class:list={[
+                  index === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+
+          {recordResponsibilities.length > 0 && (
+            <div class="flex max-w-[var(--reading-max)] flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Responsibilities</span>
+              <ul class="flex flex-col gap-1.5">
+                {recordResponsibilities.map((item) => (
+                  <li class="flex gap-2.5 type-small text-charcoal">
+                    <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {recordContributions.length > 0 && (
+            <div class="flex max-w-[var(--reading-max)] flex-col gap-2">
+              <span class="type-eyebrow text-secondary">Contributions</span>
+              <ul class="flex flex-col gap-1.5">
+                {recordContributions.map((item) => (
+                  <li class="flex gap-2.5 type-small text-charcoal">
+                    <span class="mt-2 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- AMA-S03+ — Editable narrative sections -->
+  {
+    narrativeSections.map((section, index) => (
+      <Section
+        id={`ama-narrative-${index + 1}`}
+        surface={section.surface as 'ivory' | 'white'}
+        bordered
+        label={section.title}
+      >
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow={section.title} title={section.title} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {section.paragraphs.map((paragraph, pIndex) => (
+              <p
+                class:list={[
+                  pIndex === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </Section>
+    ))
+  }
+
+  <!-- Selected Initiatives -->
+  {
+    initiatives.length > 0 && (
+      <Section id="ama-selected-initiatives" surface="white" bordered label="Selected Initiatives">
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow="Selected Initiatives" title="Selected Initiatives" as="h2" />
+          <ul class="flex flex-col gap-2.5 border-t border-line pt-6">
+            {initiatives.map((item) => (
+              <li class="flex gap-2.5 type-body text-charcoal">
+                <span class="mt-2.5 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Achievements & Recognition -->
+  {
+    achievements.length > 0 && (
+      <Section id="ama-achievements" surface="ivory" bordered label="Achievements & Recognition">
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading
+            eyebrow="Achievements & Recognition"
+            title="Achievements & Recognition"
+            as="h2"
+          />
+          <ul class="flex flex-col gap-2.5 border-t border-line pt-6">
+            {achievements.map((item) => (
+              <li class="flex gap-2.5 type-body text-charcoal">
+                <span class="mt-2.5 block h-1 w-1 shrink-0 bg-gold" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Shared AMA impact metrics (verified and visible only) -->
+  <ImpactStatistics id="ama-impact" group="ama" heading="AMA Impact Metrics" />
+
+  <!-- Photo & Media Gallery -->
+  {
+    (gallery.length > 0 || videos.length > 0) && (
+      <Section id="ama-gallery" surface="white" bordered label="Photo & Media Gallery">
+        <div class="flex flex-col gap-10">
+          <SectionHeading eyebrow="Photo & Media Gallery" title="Photo & Media Gallery" as="h2" />
+
+          {gallery.length > 0 && (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((photo) => (
+                <figure class="flex flex-col gap-3 border border-line bg-white p-4">
+                  <AspectImage src={photo.src} alt={photo.alt} ratio="4/3" />
+                  {photo.caption && (
+                    <figcaption class="type-small border-t border-line pt-3 text-secondary">
+                      {photo.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <ul class="flex flex-col gap-2.5 border-t border-line pt-6">
+              {videos.map((video, index) => (
+                <li>
+                  <a
+                    href={video}
+                    class={linkActionClass}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+                    <Icon name="external-link" class="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Leadership Reflections -->
+  {
+    reflections.length > 0 && (
+      <Section id="ama-reflections" surface="ivory" bordered label={reflectionTitle}>
+        <div class="flex max-w-[var(--reading-max)] flex-col gap-6">
+          <SectionHeading eyebrow="Leadership Reflections" title={reflectionTitle} as="h2" />
+          <div class="flex flex-col gap-4" data-motion="text-block">
+            {reflections.map((paragraph, index) => (
+              <p
+                class:list={[
+                  index === 0 ? 'type-body-lg' : 'type-body',
+                  'text-pretty text-charcoal',
+                ]}
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  <!-- Related Academic Resources -->
+  <RelatedResources exclude={['/professional-experience/ama/']} surface="white" />
+
+  <!-- Contact CTA -->
+  {
+    contactCtaHref && <ContactCta surface="ivory" href={contactCtaHref} />
+  }
+</BaseLayout>

@@ -95,7 +95,7 @@ const linkActionClass =
 
             <div class="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
               <ButtonLink
-                href={cvSettings?.pdfPath ?? cvDoc.href}
+                href={cvDoc.href}
                 variant="primary"
                 icon="file-down"
                 iconPosition="left"
@@ -104,7 +104,7 @@ const linkActionClass =
                 Download CV (PDF)
               </ButtonLink>
               <ButtonLink
-                href={cvSettings?.pdfPath ?? cvDoc.href}
+                href={cvDoc.href}
                 variant="secondary"
                 icon="eye"
                 iconPosition="left"
