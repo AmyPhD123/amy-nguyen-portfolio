@@ -75,7 +75,7 @@ const linkBase =
               id={`desktop-submenu-${item.id}`}
               data-dropdown-menu
               hidden
-              class="absolute top-full left-0 z-50 mt-1 min-w-[260px] border border-line bg-white py-2 shadow-[0_8px_24px_rgba(13,27,45,0.08)]"
+              class="absolute top-full left-0 z-50 mt-1 min-w-[260px] border border-line bg-white py-2 shadow-[0_8px_24px_rgba(13,27,45,0.08)] before:absolute before:inset-x-0 before:-top-1 before:h-1 before:content-['']"
             >
               {item.children.map((child) => (
                 <li>
@@ -108,11 +108,22 @@ const linkBase =
     if (!nav) return;
 
     const groups = Array.from(nav.querySelectorAll<HTMLElement>('[data-nav-group]'));
+    const CLOSE_DELAY = 250;
+    const closeTimers = new WeakMap<HTMLElement, number>();
+
+    function clearCloseTimer(group: HTMLElement): void {
+      const timer = closeTimers.get(group);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        closeTimers.delete(group);
+      }
+    }
 
     function setOpen(group: HTMLElement, open: boolean): void {
       const button = group.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
       const menu = group.querySelector<HTMLElement>('[data-dropdown-menu]');
       if (!button || !menu) return;
+      if (!open) clearCloseTimer(group);
       button.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
       group.toggleAttribute('data-open', open);
@@ -122,6 +133,18 @@ const linkBase =
       for (const group of groups) {
         if (group !== except) setOpen(group, false);
       }
+    }
+
+    function scheduleClose(group: HTMLElement): void {
+      clearCloseTimer(group);
+      closeTimers.set(
+        group,
+        window.setTimeout(() => {
+          closeTimers.delete(group);
+          // Do not close while a control inside the group still has focus.
+          if (!group.contains(document.activeElement)) setOpen(group, false);
+        }, CLOSE_DELAY),
+      );
     }
 
     function isOpen(group: HTMLElement): boolean {
@@ -144,13 +167,13 @@ const linkBase =
       });
 
       group.addEventListener('mouseenter', () => {
+        clearCloseTimer(group);
         closeAll(group);
         setOpen(group, true);
       });
 
       group.addEventListener('mouseleave', () => {
-        // Do not close while a control inside the group still has focus.
-        if (!group.contains(document.activeElement)) setOpen(group, false);
+        scheduleClose(group);
       });
 
       group.addEventListener('keydown', (event) => {
