@@ -19,7 +19,7 @@ tags:
   - Environmental Sustainability
   - Institutional Collaboration
 author: Thi Tra My Nguyen
-year: 2024
+year: 2025
 contentType: policy-analysis
 scholarlyStatus: unpublished
 abstract: This paper examines the potential economic, ecological, and social
