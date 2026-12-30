@@ -93,6 +93,35 @@ const materialList = z.preprocess(
   z.array(materialItem).default([]),
 );
 
+/**
+ * Supporting documents. Only rows with a file path and the explicit public
+ * sharing acknowledgement render on the public site.
+ */
+const attachmentItem = z.object({
+  title: z.string().min(1),
+  path: z.string().min(1),
+  description: optionalText,
+  publicAcknowledged: z.literal('yes'),
+});
+
+const attachmentList = z.preprocess(
+  (value) => {
+    if (value === null || value === undefined) return [];
+    if (!Array.isArray(value)) return value;
+    return value.filter(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof (item as { title?: unknown }).title === 'string' &&
+        (item as { title: string }).title.trim() !== '' &&
+        typeof (item as { path?: unknown }).path === 'string' &&
+        (item as { path: string }).path.trim() !== '' &&
+        (item as { publicAcknowledged?: unknown }).publicAcknowledged === 'yes',
+    );
+  },
+  z.array(attachmentItem).default([]),
+);
+
 const partnerItem = z.object({
   name: z.string().min(1),
   description: optionalText,
@@ -173,6 +202,7 @@ const education = defineCollection({
     location: z.string().optional(),
     gpa: z.union([z.string(), z.number()]).optional(),
     achievements: z.array(z.string()).default([]),
+    attachments: attachmentList,
     thesis: z
       .object({
         title: z.string().optional(),
@@ -202,6 +232,7 @@ const professionalExperience = defineCollection({
     ),
     gallery: galleryList,
     videoLinks: stringList,
+    attachments: attachmentList,
   }),
 });
 
@@ -302,6 +333,22 @@ const honorsRecognition = defineCollection({
   schema: z.object({
     ...commonFields,
     issuer: z.string().optional(),
+  }),
+});
+
+const credentialsCertifications = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/credentials-certifications' }),
+  schema: z.object({
+    ...commonFields,
+    issuer: z.string().min(1),
+    credentialType: z
+      .enum(['certification', 'license', 'credential', 'other'])
+      .default('certification'),
+    credentialId: optionalText,
+    issueDate: optionalNullableDate,
+    expiryDate: optionalNullableDate,
+    verificationUrl: optionalUrl,
+    attachments: attachmentList,
   }),
 });
 
@@ -703,6 +750,7 @@ export const collections = {
   researchWriting,
   booksPublications,
   honorsRecognition,
+  credentialsCertifications,
   photoAlbums,
   videos,
   newsUpdates,

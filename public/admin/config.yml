@@ -84,6 +84,24 @@ collections:
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - label: Supporting Documents
+        name: attachments
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        fields:
+          - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
+          - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate or transcript. Never upload confidential records.' }
+          - { label: Description, name: description, widget: text, required: false, hint: 'Optional sentence shown under the document title.' }
+          - label: 'Public Sharing Acknowledgement'
+            name: publicAcknowledged
+            widget: select
+            required: true
+            options:
+              - { label: 'I confirm this file may be shown publicly on the website and in this public repository', value: 'yes' }
+            hint: 'Required for every attachment. Do not upload confidential documents.'
       - { label: Institution, name: institution, widget: string }
       - { label: Program, name: program, widget: string }
       - { label: Field of Study, name: fieldOfStudy, widget: string }
@@ -144,6 +162,24 @@ collections:
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - label: Supporting Documents
+        name: attachments
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        fields:
+          - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
+          - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate or letter. Never upload confidential records.' }
+          - { label: Description, name: description, widget: text, required: false, hint: 'Optional sentence shown under the document title.' }
+          - label: 'Public Sharing Acknowledgement'
+            name: publicAcknowledged
+            widget: select
+            required: true
+            options:
+              - { label: 'I confirm this file may be shown publicly on the website and in this public repository', value: 'yes' }
+            hint: 'Required for every attachment. Do not upload confidential documents.'
       - { label: Organization, name: organization, widget: string }
       - { label: Role, name: role, widget: string }
       - { label: Location, name: location, widget: string, required: false }
@@ -685,6 +721,72 @@ collections:
           - { label: Title, name: title, widget: string }
           - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this activity.' }
+
+  - name: credentials-certifications
+    label: Credentials & Certifications
+    label_singular: Credential or Certification
+    folder: src/content/credentials-certifications
+    create: true
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Name of the credential or certification.' }
+      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: Description, name: description, widget: text, required: false }
+      - label: Website Visibility
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: 'Draft (hidden from the website)', value: draft }
+          - { label: 'Published (visible on the website)', value: published }
+        hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
+      - { label: Category, name: category, widget: string, required: false }
+      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
+      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public image. Never upload confidential images.' }
+      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
+      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - label: Supporting Documents
+        name: attachments
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.title}}'
+        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        fields:
+          - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
+          - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate. Never upload confidential records.' }
+          - { label: Description, name: description, widget: text, required: false }
+          - label: 'Public Sharing Acknowledgement'
+            name: publicAcknowledged
+            widget: select
+            required: true
+            options:
+              - { label: 'I confirm this file may be shown publicly on the website and in this public repository', value: 'yes' }
+            hint: 'Required for every attachment. Do not upload confidential documents.'
+      - { label: Issuing Organization, name: issuer, widget: string, hint: 'Organization that issued the credential or certification.' }
+      - label: Credential Type
+        name: credentialType
+        widget: select
+        default: certification
+        options:
+          - { label: Certification, value: certification }
+          - { label: License, value: license }
+          - { label: Credential, value: credential }
+          - { label: Other, value: other }
+      - { label: Credential ID, name: credentialId, widget: string, required: false, hint: 'Optional public credential or license number. Do not enter confidential identifiers.' }
+      - { label: Issue Date, name: issueDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+      - { label: Expiry Date, name: expiryDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false, hint: 'Leave empty if the credential does not expire.' }
+      - { label: Verification URL, name: verificationUrl, widget: string, required: false, hint: 'Optional full https:// public verification link.' }
+      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this credential.' }
 
   # ------------------------------------------------------------------
   # YAML singletons (src/data/*.yaml)
