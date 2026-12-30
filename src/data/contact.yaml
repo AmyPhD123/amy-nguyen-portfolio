@@ -1,3 +1,6 @@
 contact:
-  email: null
-  profiles: []
+  email: ymart.en.vn@gmail.com
+  profiles:
+    - verified: true
+      url: https://www.linkedin.com/in/amy-nguyen-62a61577/
+      label: LinkedIn
