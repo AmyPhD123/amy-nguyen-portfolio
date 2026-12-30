@@ -65,6 +65,10 @@ Path mapping in `public/admin/config.yml`:
 | Images | `public/images/uploads/` | `/images/uploads/...` |
 | PDFs (CV, Research & Writing, Books, Education, Experience, Leadership, Honors, Videos, News) | `public/documents/` | `/documents/...` |
 
+Field-level `media_folder` values must start with a leading slash, for example `media_folder: /public/documents`. Without the leading slash, Decap CMS treats the folder as relative to the entry folder. An upload from `src/content/research-writing/` then goes to `src/content/research-writing/public/documents/` instead of `public/documents/`. With the leading slash, every CMS PDF upload goes to `public/documents/`.
+
+Stored public document references use the root-relative form `/documents/<file-name>.pdf`. Do not put the site base path in stored references. The CMS admin preview adds the deploy base path to the preview link, and the public frontend adds the base path once with `contentHref()`.
+
 The frontend applies the GitHub Pages base path once and percent-encodes spaces and Unicode characters in file names. Existing pages do not change when the owner replaces the CV PDF or other documents through the CMS.
 
 The CMS admin page also applies the deploy base path to media previews (images and PDF links). Decap CMS uses stored root-relative paths as-is for previews, so the preview URL misses the base path without this rewrite. The rewrite is in `public/admin/index.html`. It changes only the admin preview, not the stored content values. External URLs pass through. Paths that already contain the base path are not changed.

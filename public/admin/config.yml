@@ -78,7 +78,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Institution, name: institution, widget: string }
       - { label: Program, name: program, widget: string }
       - { label: Field of Study, name: fieldOfStudy, widget: string }
@@ -138,7 +138,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Organization, name: organization, widget: string }
       - { label: Role, name: role, widget: string }
       - { label: Location, name: location, widget: string, required: false }
@@ -200,7 +200,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Organization, name: organization, widget: string, required: false }
       - { label: Role, name: role, widget: string, required: false }
       - { label: Location, name: location, widget: string, required: false }
@@ -260,7 +260,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text about this prospective research interest.' }
 
   - name: research-writing
@@ -294,7 +294,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Author, name: author, widget: string, hint: 'Author name as it should be shown.' }
       - { label: Year, name: year, widget: number, value_type: int, required: false }
       - label: Content Type
@@ -323,7 +323,7 @@ collections:
         hint: 'Scholarly publication status only. This is NOT website visibility and NOT CMS workflow state.'
       - { label: Abstract, name: abstract, widget: text, hint: 'Brief plain-text summary of the work.' }
       - { label: Keywords, name: keywords, widget: list, field: { label: Keyword, name: item, widget: string }, default: [], required: false }
-      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: DOI, name: doi, widget: string, required: false }
       - { label: External Source URL, name: externalSource, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
@@ -359,7 +359,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - label: Publication Type
         name: publicationType
         widget: select
@@ -374,7 +374,7 @@ collections:
       - { label: Publisher, name: publisher, widget: string, required: false }
       - { label: ISBN, name: isbn, widget: string, required: false }
       - { label: DOI, name: doi, widget: string, required: false }
-      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: External Source URL, name: externalSource, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this publication.' }
 
@@ -409,7 +409,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Issuer, name: issuer, widget: string, required: false, hint: 'Organization that gave the honor or award.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
@@ -444,7 +444,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Album Title, name: albumTitle, widget: string, required: false }
       - { label: Cover Image, name: coverImage, widget: image, required: false, hint: 'Optional approved public cover photo. Defaults to the first gallery image. Prefer an optimized image with a clear file name.' }
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
@@ -494,7 +494,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Thumbnail, name: thumbnail, widget: image, required: false }
       - { label: Video URL, name: videoUrl, widget: string, hint: 'Full https:// YouTube or Vimeo video link.' }
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
@@ -531,7 +531,7 @@ collections:
       - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
+      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Main text of this news update.' }
 
   - name: workshops
@@ -603,7 +603,7 @@ collections:
         hint: 'Upload only owner-approved public materials. Never upload confidential records.'
         fields:
           - { label: Title, name: title, widget: string }
-          - { label: File, name: path, widget: file, media_folder: public/documents, public_folder: /documents }
+          - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this workshop.' }
 
   - name: community-initiatives
@@ -671,7 +671,7 @@ collections:
         hint: 'Upload only owner-approved public documents. Never upload confidential records.'
         fields:
           - { label: Title, name: title, widget: string }
-          - { label: File, name: path, widget: file, media_folder: public/documents, public_folder: /documents }
+          - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this activity.' }
 
   # ------------------------------------------------------------------
@@ -893,7 +893,7 @@ collections:
             widget: object
             fields:
               - { label: Document Title, name: documentTitle, widget: string, hint: 'Title shown for the CV download.' }
-              - { label: CV PDF, name: pdfPath, widget: file, required: false, media_folder: public/documents, public_folder: /documents, hint: 'Upload only the approved public CV PDF to public/documents. Use a clear file name. Avoid very large files. Leave empty to hide the download.' }
+              - { label: CV PDF, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only the approved public CV PDF to public/documents. Use a clear file name. Avoid very large files. Leave empty to hide the download.' }
               - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
 
   - name: contact
@@ -1081,7 +1081,7 @@ collections:
                 hint: 'Upload only owner-approved public materials.'
                 fields:
                   - { label: Title, name: title, widget: string }
-                  - { label: File, name: path, widget: file, media_folder: public/documents, public_folder: /documents }
+                  - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents }
 
   - name: uom-mam-xanh-page
     label: Uom Mam Xanh Page
