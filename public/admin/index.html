@@ -11,6 +11,8 @@
     <div id="nc-root"></div>
     <noscript>JavaScript is required to open the content manager.</noscript>
 
+    <!-- Convert iPhone HEIC/HEIF photos to JPG in the browser before upload. -->
+    <script src="./heic-upload.js"></script>
     <script>
       (function () {
         /* ------------------------------------------------------------------
@@ -86,7 +88,7 @@
         });
         window.addEventListener('load', queueMediaScan);
 
-        var cmsVersion = '3.17.0';
+        var cmsVersion = '3.20.0';
         var cmsScript = 'https://cdn.jsdelivr.net/npm/decap-cms@' + cmsVersion + '/dist/decap-cms.js';
         var configUrl = new URL('./config.yml', window.location.href).toString();
 
@@ -125,6 +127,12 @@
             if (text.indexOf('REPLACE_WITH_TURBO_SITE_ID') !== -1) {
               showSetupNotice();
               return;
+            }
+            // Share max_file_size with heic-upload.js so the converted JPG
+            // keeps the same upload size limit as other media.
+            var maxSizeMatch = /^max_file_size:\s*(\d+)\s*$/m.exec(text);
+            if (maxSizeMatch) {
+              window.__CMS_MAX_FILE_SIZE__ = Number(maxSizeMatch[1]);
             }
             startCms();
             queueMediaScan();
