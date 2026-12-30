@@ -15,6 +15,7 @@ export interface CollectionMap {
   researchWriting: CollectionEntry<'researchWriting'>;
   booksPublications: CollectionEntry<'booksPublications'>;
   honorsRecognition: CollectionEntry<'honorsRecognition'>;
+  credentialsCertifications: CollectionEntry<'credentialsCertifications'>;
   photoAlbums: CollectionEntry<'photoAlbums'>;
   videos: CollectionEntry<'videos'>;
   newsUpdates: CollectionEntry<'newsUpdates'>;
@@ -428,6 +429,7 @@ const contentKeys: ContentKey[] = [
   'researchWriting',
   'booksPublications',
   'honorsRecognition',
+  'credentialsCertifications',
   'photoAlbums',
   'videos',
   'newsUpdates',

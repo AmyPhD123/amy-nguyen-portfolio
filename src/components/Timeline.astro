@@ -179,6 +179,30 @@ const experienceEntries =
                           </a>
                         </div>
                       )}
+
+                      {entry.data.attachments.length > 0 && (
+                        <div class="flex flex-col gap-1.5">
+                          <span class="type-eyebrow text-secondary">Supporting Documents</span>
+                          <ul class="flex flex-col gap-1">
+                            {entry.data.attachments.map((item) => {
+                              const href = getOptionalDocument(item.path);
+                              return href ? (
+                                <li class="flex flex-col gap-0.5">
+                                  <a href={href} class={linkActionClass}>
+                                    <Icon name="file-down" class="h-4 w-4" />
+                                    <span>{item.title}</span>
+                                  </a>
+                                  {item.description && (
+                                    <span class="type-small text-secondary">
+                                      {item.description}
+                                    </span>
+                                  )}
+                                </li>
+                              ) : null;
+                            })}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </li>
@@ -302,6 +326,30 @@ const experienceEntries =
                             <Icon name="file-down" class="h-4 w-4" />
                             <span>View Document</span>
                           </a>
+                        </div>
+                      )}
+
+                      {entry.data.attachments.length > 0 && (
+                        <div class="flex flex-col gap-1.5">
+                          <span class="type-eyebrow text-secondary">Supporting Documents</span>
+                          <ul class="flex flex-col gap-1">
+                            {entry.data.attachments.map((item) => {
+                              const href = getOptionalDocument(item.path);
+                              return href ? (
+                                <li class="flex flex-col gap-0.5">
+                                  <a href={href} class={linkActionClass}>
+                                    <Icon name="file-down" class="h-4 w-4" />
+                                    <span>{item.title}</span>
+                                  </a>
+                                  {item.description && (
+                                    <span class="type-small text-secondary">
+                                      {item.description}
+                                    </span>
+                                  )}
+                                </li>
+                              ) : null;
+                            })}
+                          </ul>
                         </div>
                       )}
                     </div>

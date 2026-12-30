@@ -24,6 +24,7 @@ export type ContentKey =
   | 'researchWriting'
   | 'booksPublications'
   | 'honorsRecognition'
+  | 'credentialsCertifications'
   | 'photoAlbums'
   | 'videos'
   | 'newsUpdates'
@@ -100,6 +101,7 @@ export const navigation: NavItem[] = [
       { id: 'leadership-impact', label: 'Leadership & Impact', path: '/experience/leadership/', published: true, requires: 'leadershipImpact' },
       { id: 'community-engagement', label: 'Community Engagement', path: '/community-engagement/uom-mam-xanh/', published: true, requires: 'communityEngagement' },
       { id: 'honors-recognition', label: 'Honors & Recognition', path: '/experience/honors/', published: true, requires: 'honorsRecognition' },
+      { id: 'credentials-certifications', label: 'Credentials & Certifications', path: '/experience/credentials/', published: true, requires: 'credentialsCertifications' },
     ],
   },
   {

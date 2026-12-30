@@ -128,6 +128,14 @@ The Decap `file` widget has no built-in PDF-only upload restriction. The PDF-onl
 - Never store confidential records, private documents, unapproved personal photographs, credentials, or tokens in `public/` or anywhere in this Git repository.
 - The CMS does not delete old assets when a reference is removed. Removing a public reference also does not erase Git history. Treat anything committed or uploaded as permanently public.
 
+## Credentials and supporting documents (CMS V2)
+
+- New collection: **Credentials & Certifications** (`src/content/credentials-certifications`). Published entries appear at `/experience/credentials/` and in the Experience navigation menu.
+- Set **Website Visibility** to Published to show an entry on the website. CMS Publish does not change this field.
+- Education, Professional Experience, and Credentials & Certifications have a **Supporting Documents** list. You can add more than one document to each entry.
+- Every supporting document needs the **Public Sharing Acknowledgement** before the entry can be saved. Only acknowledged files appear on the public website.
+- Supporting document files go to `public/documents/` and are stored as `/documents/...`. Everything in `public/` is public, including draft files.
+
 ## Untested until first deployment
 
 - CMS login and save (needs the live admin URL and Turbo access).
