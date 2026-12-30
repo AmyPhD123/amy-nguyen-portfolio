@@ -71,7 +71,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this education entry.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -85,19 +85,15 @@ collections:
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - label: Supporting Documents
         name: attachments
         widget: list
         required: false
         collapsed: true
         summary: '{{fields.title}}'
-        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        hint: 'Primary place for supporting documents. Only files with the Public Sharing Acknowledgement appear on the public website. Never upload confidential records.'
         fields:
           - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
           - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate or transcript. Never upload confidential records.' }
@@ -151,7 +147,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this role.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -165,19 +161,15 @@ collections:
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - label: Supporting Documents
         name: attachments
         widget: list
         required: false
         collapsed: true
         summary: '{{fields.title}}'
-        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        hint: 'Primary place for supporting documents. Only files with the Public Sharing Acknowledgement appear on the public website. Never upload confidential records.'
         fields:
           - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
           - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate or letter. Never upload confidential records.' }
@@ -233,7 +225,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this entry.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -247,11 +239,8 @@ collections:
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Organization, name: organization, widget: string, required: false }
       - { label: Role, name: role, widget: string, required: false }
@@ -295,7 +284,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this research interest.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false, hint: 'Describe a prospective research direction or area of emerging inquiry. Do not claim completed research or established findings.' }
       - label: Website Visibility
         name: status
@@ -309,11 +298,6 @@ collections:
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
-      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text about this prospective research interest.' }
 
@@ -331,7 +315,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Title of the work.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -346,11 +330,7 @@ collections:
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
-      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Author, name: author, widget: string, hint: 'Author name as it should be shown.' }
       - { label: Year, name: year, widget: number, value_type: int, required: false }
       - label: Content Type
@@ -398,7 +378,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Title of the book or publication.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -408,16 +388,10 @@ collections:
           - { label: 'Draft (hidden from the website)', value: draft }
           - { label: 'Published (visible on the website)', value: published }
         hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
-      - { label: Featured, name: featured, widget: boolean, default: false }
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
-      - { label: Category, name: category, widget: string, required: false }
-      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - label: Publication Type
         name: publicationType
         widget: select
@@ -434,7 +408,6 @@ collections:
       - { label: DOI, name: doi, widget: string, required: false }
       - { label: PDF File, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only an approved public PDF. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: External Source URL, name: externalSource, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this publication.' }
 
   - name: honors-recognition
     media_folder: /public/images/uploads
@@ -450,7 +423,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this honor.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -465,7 +438,6 @@ collections:
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
@@ -487,7 +459,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this album.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -500,13 +472,6 @@ collections:
       - { label: Featured, name: featured, widget: boolean, default: false }
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
-      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
-      - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Album Title, name: albumTitle, widget: string, required: false }
       - { label: Cover Image, name: coverImage, widget: image, required: false, hint: 'Optional approved public cover photo. Defaults to the first gallery image. Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos are converted to JPG automatically before upload.' }
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
@@ -523,7 +488,6 @@ collections:
           - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional album description.' }
 
   - name: videos
     media_folder: /public/images/uploads
@@ -539,7 +503,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this video.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -553,12 +517,7 @@ collections:
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
-      - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Thumbnail, name: thumbnail, widget: image, required: false, hint: 'Optional public video thumbnail. Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos are converted to JPG automatically before upload.' }
       - label: Video URL
         name: videoUrl
@@ -585,7 +544,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Short heading for this news update.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -600,11 +559,9 @@ collections:
       - { label: Category, name: category, widget: string, required: false }
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Main text of this news update.' }
 
   - name: workshops
@@ -621,7 +578,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Workshop Title, name: title, widget: string }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -634,7 +591,6 @@ collections:
       - { label: Featured, name: featured, widget: boolean, default: false, required: false }
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
       - { label: Category, name: category, widget: string, required: false }
-      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false, hint: 'Leave empty if only a year or historical date label is known.' }
       - { label: Year or Historical Date Label, name: yearLabel, widget: string, required: false, hint: 'For example 2016 or late 2010s. Do not invent exact dates.' }
       - { label: Province or City, name: provinceCity, widget: string, required: false }
@@ -695,7 +651,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Activity Title, name: title, widget: string }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -765,7 +721,7 @@ collections:
     summary: '{{title}}'
     fields:
       - { label: Title, name: title, widget: string, hint: 'Name of the credential or certification.' }
-      - { label: Stable Slug, name: slug, widget: string, required: false, hint: 'Optional lowercase slug with hyphens. Leave empty to use the file name.' }
+      - { label: 'Stable Slug (optional)', name: slug, widget: string, required: false, hint: 'Technical field for stable links. Leave empty to use the file name.' }
       - { label: Description, name: description, widget: text, required: false }
       - label: Website Visibility
         name: status
@@ -775,23 +731,17 @@ collections:
           - { label: 'Draft (hidden from the website)', value: draft }
           - { label: 'Published (visible on the website)', value: published }
         hint: 'Only Published entries appear on the website. CMS Publish does not change this field.'
-      - { label: Featured, name: featured, widget: boolean, default: false }
       - { label: Order, name: order, widget: number, value_type: int, required: false, hint: 'Lower numbers appear first.' }
-      - { label: Category, name: category, widget: string, required: false }
-      - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
-      - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public image. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
-      - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - label: Supporting Documents
         name: attachments
         widget: list
         required: false
         collapsed: true
         summary: '{{fields.title}}'
-        hint: 'Optional list of approved public supporting documents. Upload only owner-approved public files. Never upload confidential records.'
+        hint: 'Primary place for supporting documents. Only files with the Public Sharing Acknowledgement appear on the public website. Never upload confidential records.'
         fields:
           - { label: Title, name: title, widget: string, hint: 'Short name visitors understand.' }
           - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents, hint: 'Upload a public PDF or image, for example a certificate. Never upload confidential records.' }
@@ -817,7 +767,6 @@ collections:
       - { label: Issue Date, name: issueDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Expiry Date, name: expiryDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false, hint: 'Leave empty if the credential does not expire.' }
       - { label: Verification URL, name: verificationUrl, widget: string, required: false, hint: 'Optional full https:// public verification link.' }
-      - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this credential.' }
 
   # ------------------------------------------------------------------
   # YAML singletons (src/data/*.yaml)
@@ -1017,7 +966,6 @@ collections:
                   - { label: Display Value, name: value, widget: string, hint: 'Keep as text, for example 20+, ~3,000, or 120–150.' }
                   - { label: Display Label, name: label, widget: string }
                   - { label: Explanatory Note, name: note, widget: string, required: false }
-                  - { label: Reporting Period, name: period, widget: string, required: false }
                   - label: Verification Status
                     name: verificationStatus
                     widget: select
