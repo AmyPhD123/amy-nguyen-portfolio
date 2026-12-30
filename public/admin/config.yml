@@ -33,6 +33,11 @@ backend:
 publish_mode: editorial_workflow
 
 # Media: images go to public/images/uploads and are saved as /images/uploads/...
+# Media upload size limit (bytes). Decap CMS enforces this limit in the media library.
+# 5242880 bytes = 5 MB. Supported image formats are guidance only (JPG, JPEG, PNG, WEBP):
+# the built-in image widget does not filter file types. Convert HEIC/HEIF photos to JPG first.
+max_file_size: 5242880
+
 media_folder: public/images/uploads
 public_folder: /images/uploads
 
@@ -75,7 +80,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -135,7 +140,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -163,10 +168,10 @@ collections:
         collapsed: true
         summary: '{{fields.alt}}'
         fields:
-          - { label: Image, name: src, widget: image }
+          - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// video links.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: leadership-impact
@@ -197,7 +202,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -224,7 +229,7 @@ collections:
         collapsed: true
         summary: '{{fields.alt}}'
         fields:
-          - { label: Image, name: src, widget: image }
+          - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
@@ -257,7 +262,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -291,7 +296,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -356,7 +361,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -406,7 +411,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -441,12 +446,12 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
       - { label: Album Title, name: albumTitle, widget: string, required: false }
-      - { label: Cover Image, name: coverImage, widget: image, required: false, hint: 'Optional approved public cover photo. Defaults to the first gallery image. Prefer an optimized image with a clear file name.' }
+      - { label: Cover Image, name: coverImage, widget: image, required: false, hint: 'Optional approved public cover photo. Defaults to the first gallery image. Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). Convert HEIC/HEIF photos to JPG first.' }
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Location, name: location, widget: string, required: false }
       - { label: Professional Role, name: professionalRole, widget: string, required: false }
@@ -458,7 +463,7 @@ collections:
         summary: '{{fields.alt}}'
         hint: 'Add approved public photographs in display order. Prefer optimized images with clear file names. Give every image alt text for screen readers. Never upload confidential images.'
         fields:
-          - { label: Image, name: src, widget: image }
+          - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional album description.' }
@@ -491,12 +496,19 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
-      - { label: Thumbnail, name: thumbnail, widget: image, required: false }
-      - { label: Video URL, name: videoUrl, widget: string, hint: 'Full https:// YouTube or Vimeo video link.' }
+      - { label: Thumbnail, name: thumbnail, widget: image, required: false, hint: 'Optional public video thumbnail. Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). Convert HEIC/HEIF photos to JPG first.' }
+      - label: Video URL
+        name: videoUrl
+        widget: string
+        required: true
+        pattern:
+          - '^https://(?:(?:(?:www|m)\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=[A-Za-z0-9_-]{11}(?:[&#].*)?|shorts/[A-Za-z0-9_-]{11}/?(?:\?.*)?)|youtu\.be/[A-Za-z0-9_-]{11}(?:\?.*)?|(?:www\.)?vimeo\.com/[0-9]+(?:/[A-Za-z0-9]+)?/?(?:\?.*)?|player\.vimeo\.com/video/[0-9]+/?(?:\?.*)?)$'
+          - 'Use a full HTTPS YouTube or Vimeo link. Examples: https://www.youtube.com/watch?v=VIDEO_ID, https://youtu.be/VIDEO_ID, https://www.youtube.com/shorts/VIDEO_ID, https://vimeo.com/123456789. Do not upload MP4 or MOV files.'
+        hint: 'Paste a full HTTPS YouTube or Vimeo link. Supported: youtube.com/watch, youtu.be, youtube.com/shorts, vimeo.com/ID, player.vimeo.com/video/ID. Do not upload MP4 or MOV files; host the video on YouTube or Vimeo first.'
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this video.' }
 
@@ -528,7 +540,7 @@ collections:
       - { label: Tags, name: tags, widget: list, field: { label: Tag, name: tag, widget: string }, default: [], required: false }
       - { label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+      - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - { label: External URL, name: externalUrl, widget: string, required: false, hint: 'Full https:// link.' }
       - { label: Document, name: documentPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Optional public PDF saved in public/documents. Use a clear file name. Avoid very large files. Never upload confidential records.' }
@@ -581,7 +593,7 @@ collections:
       - { label: Training Duration, name: duration, widget: string, required: false }
       - { label: Training Topics, name: topics, widget: list, field: { label: Topic, name: item, widget: string }, default: [], required: false }
       - { label: Key Highlights, name: keyHighlights, widget: list, field: { label: Highlight, name: item, widget: string }, default: [], required: false }
-      - { label: Cover Image, name: image, widget: image, required: false, hint: 'Upload only an approved public photograph.' }
+      - { label: Cover Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
       - { label: Cover Image Alt Text, name: imageAlt, widget: string, required: false, hint: 'Describe the image for screen readers.' }
       - label: Photo Gallery
         name: gallery
@@ -590,10 +602,10 @@ collections:
         collapsed: true
         summary: '{{fields.alt}}'
         fields:
-          - { label: Image, name: src, widget: image }
+          - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// video links.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - label: Public Training Materials
         name: materials
         widget: list
@@ -658,10 +670,10 @@ collections:
         collapsed: true
         summary: '{{fields.alt}}'
         fields:
-          - { label: Image, name: src, widget: image }
+          - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// video links.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - label: Public Documents
         name: documents
         widget: list
@@ -736,7 +748,7 @@ collections:
               - { label: Identity Line, name: identity, widget: string }
               - { label: Tagline, name: tagline, widget: string }
               - { label: Intro, name: intro, widget: text, required: false }
-              - { label: Portrait Image, name: portraitImage, widget: image, required: false, hint: 'Upload only an approved public photograph. Prefer an optimized image with a clear file name.' }
+              - { label: Portrait Image, name: portraitImage, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph. Never upload confidential images.' }
               - { label: Portrait Alt Text, name: portraitAlt, widget: string, required: false, hint: 'Describe the portrait for screen readers.' }
               - label: Introduction Section
                 name: introduction
@@ -778,7 +790,7 @@ collections:
               - { label: Eyebrow, name: eyebrow, widget: string, required: false }
               - { label: Headline, name: headline, widget: string, required: false }
               - { label: Intro Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
-              - { label: Image, name: image, widget: image, required: false }
+              - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
               - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
               - label: Biography Section
                 name: biography
@@ -789,7 +801,7 @@ collections:
                   - { label: Eyebrow, name: eyebrow, widget: string, required: false }
                   - { label: Title, name: title, widget: string, required: false }
                   - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
-                  - { label: Image, name: image, widget: image, required: false }
+                  - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
                   - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
                   - { label: Image Caption, name: imageCaption, widget: string, required: false }
                   - { label: Image Label, name: imageLabel, widget: string, required: false }
@@ -802,7 +814,7 @@ collections:
                   - { label: Eyebrow, name: eyebrow, widget: string, required: false }
                   - { label: Title, name: title, widget: string, required: false }
                   - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
-                  - { label: Image, name: image, widget: image, required: false }
+                  - { label: Image, name: image, widget: image, required: false, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
                   - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
                   - { label: Image Caption, name: imageCaption, widget: string, required: false }
                   - { label: Image Label, name: imageLabel, widget: string, required: false }
@@ -1068,10 +1080,10 @@ collections:
                 collapsed: true
                 summary: '{{fields.alt}}'
                 fields:
-                  - { label: Image, name: src, widget: image }
+                  - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
                   - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
                   - { label: Caption, name: caption, widget: string, required: false }
-              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// video links.' }
+              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
               - label: Selected Training Materials
                 name: materials
                 widget: list
@@ -1144,7 +1156,7 @@ collections:
                 collapsed: true
                 summary: '{{fields.alt}}'
                 fields:
-                  - { label: Image, name: src, widget: image }
+                  - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are not supported; convert them to JPG first. Upload only an approved public photograph.' }
                   - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
                   - { label: Caption, name: caption, widget: string, required: false }
-              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// video links.' }
+              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }

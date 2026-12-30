@@ -56,6 +56,51 @@ Three states are different and stored in different places:
 - No paid services are used by this repository. GitHub Pages on a public repository and GitHub Actions on the free tier are used within their published limits.
 - The Decap CMS script loads from the jsDelivr CDN, so the admin page needs internet access.
 
+## Image uploads (supported formats, HEIC, size limit)
+
+- **Supported formats for the website: JPG, JPEG, PNG, and WEBP.** Use one of these formats for every image field.
+- **HEIC and HEIF photos from iPhone are not supported.** Many browsers cannot show HEIC files. The built-in Decap CMS image widget can still save a HEIC file, but the website image will not display.
+- **Convert HEIC to JPG before upload.** On iPhone, open the photo in Photos and use **Share → Save to Files** or copy it to a computer and export it as JPG. On Windows or macOS, open the photo and export or save a copy as JPG (or PNG). Check that the new file name ends in `.jpg`, `.jpeg`, `.png`, or `.webp`.
+- **5 MB size limit:** `public/admin/config.yml` sets `max_file_size: 5242880` (5 MB). Decap CMS blocks larger uploads in the media library.
+- **Format filtering is not enforced by Decap CMS 3.17.0.** The built-in image widget has no file-type filter. The format and HEIC warnings are helper text only. Do not upload HEIC files. If a HEIC file is uploaded by mistake, delete it from the entry and upload a JPG copy instead. The file can stay in Git history, so remove it from the repository in a cleanup commit if it is not needed.
+- **How to attach an image:**
+  1. Open the entry in the CMS.
+  2. Click the image field, then **Choose an image**.
+  3. Upload a JPG, JPEG, PNG, or WEBP file that is 5 MB or smaller. You can also select an existing image from the media library.
+  4. Add clear **Image Alt Text** for screen readers.
+  5. Use **Save Draft** to keep working, or **Publish** when the entry is ready.
+
+## Photo albums
+
+1. Open **Photo Albums** in the CMS and create a new album.
+2. Add the **Title**, **Website Visibility**, **Event Date**, and **Location** if available.
+3. Optional: add a **Cover Image** (JPG, JPEG, PNG, or WEBP, max 5 MB). If you leave it empty, the first gallery image is the cover.
+4. Under **Gallery Images**, click **Add** for each photo. Select the image and add **Alt Text** for every photo. Alt Text is required. Add a caption if useful.
+5. Set **Website Visibility** to **Published** and click **Publish**. Only Published albums appear on the website.
+
+## Videos (YouTube and Vimeo links only)
+
+- The **Videos** collection stores external video links. Direct MP4 or MOV file uploads are not supported. Upload the video to YouTube or Vimeo first.
+- **How to add a video:**
+  1. Open **Videos** in the CMS and create a new entry.
+  2. Add the **Title** and **Description**.
+  3. Paste a full HTTPS link in **Video URL**. The CMS checks the link format. Supported links:
+     - `https://www.youtube.com/watch?v=VIDEO_ID`
+     - `https://youtu.be/VIDEO_ID`
+     - `https://www.youtube.com/shorts/VIDEO_ID`
+     - `https://vimeo.com/123456789`
+     - `https://player.vimeo.com/video/123456789`
+  4. Optional: add a **Thumbnail** image (JPG, JPEG, PNG, or WEBP, max 5 MB) and **Image Alt Text**.
+  5. Set **Website Visibility** to **Published** and click **Publish**.
+- Invalid links (for example `http://` links, shortened non-YouTube links, Vimeo passwords, or other video sites) are rejected by the CMS. The Astro content schema uses the same rules at build time. The site links to the external video; it does not load or play the video automatically.
+- **Professional Experience video links:** the **Video Links** field in a Professional Experience entry shows links on the Experience page and on the AMA page when that entry is used for the AMA case study. For the public **Media > Videos** page, add the video in the **Videos** collection instead.
+
+## Save Draft and Publish
+
+- **Save Draft** saves your work to the CMS editorial workflow (a draft branch and pull request). The draft is not on the public website yet. Only entries with **Website Visibility** set to **Published** appear on the website after publishing.
+- **Publish** moves the editorial workflow entry forward and, after the pull request is merged, triggers the GitHub Pages build. Publish does not change **Website Visibility**. Set **Website Visibility** to **Published** when the entry is ready to show on the site.
+- **Draft image preview limitation:** when you select a new image while editing, the CMS shows a local preview from your computer. After you click **Save Draft** and reopen the entry, that new image preview can show as broken because the image file is on the draft branch, not on the public `main` branch. Existing published images preview normally. This is a Decap CMS limitation with GitHub Pages and editorial workflow; the CMS does not have a setting to fix it. Temporary guidance: check the image on your computer before upload, use an existing published image when possible, and check the image on the live site after **Publish** and the GitHub Pages build finish. Do not paste temporary preview links into content fields.
+
 ## Media and documents (P04-T03)
 
 Path mapping in `public/admin/config.yml`:

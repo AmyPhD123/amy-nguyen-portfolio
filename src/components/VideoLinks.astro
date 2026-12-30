@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import { getSafeVideoLinks } from '../lib/content';
+
+interface Props {
+  links?: readonly string[];
+  label?: string;
+  class?: string;
+  listClass?: string;
+}
+
+const { links = [], label, class: className = '', listClass = '' } = Astro.props;
+const videos = getSafeVideoLinks(links);
+const linkActionClass =
+  'type-nav inline-flex min-h-11 items-center gap-1.5 text-navy transition-colors duration-150 ease-out hover:text-gold-dark';
+---
+
+{
+  videos.length > 0 && (
+    <div class:list={['flex flex-col gap-2', className]}>
+      {label && <span class="type-eyebrow text-secondary">{label}</span>}
+      <ul class:list={['flex flex-col gap-2.5', listClass]}>
+        {videos.map((video, index) => (
+          <li>
+            <a
+              href={video}
+              class={linkActionClass}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+              <Icon name="external-link" class="h-4 w-4" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
