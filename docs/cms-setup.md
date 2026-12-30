@@ -1,6 +1,6 @@
 # CMS Setup and Owner Workflow
 
-CMS: Decap CMS `3.17.0` (pinned CDN script in `public/admin/index.html`) with the Decap Turbo Free `turbo-github` backend.
+CMS: Decap CMS `3.20.0` (pinned CDN script in `public/admin/index.html`) with the Decap Turbo Free `turbo-github` backend.
 
 ## Site values
 
@@ -59,14 +59,17 @@ Three states are different and stored in different places:
 ## Image uploads (supported formats, HEIC, size limit)
 
 - **Supported formats for the website: JPG, JPEG, PNG, and WEBP.** Use one of these formats for every image field.
-- **HEIC and HEIF photos from iPhone are not supported.** Many browsers cannot show HEIC files. The built-in Decap CMS image widget can still save a HEIC file, but the website image will not display.
-- **Convert HEIC to JPG before upload.** On iPhone, open the photo in Photos and use **Share → Save to Files** or copy it to a computer and export it as JPG. On Windows or macOS, open the photo and export or save a copy as JPG (or PNG). Check that the new file name ends in `.jpg`, `.jpeg`, `.png`, or `.webp`.
-- **5 MB size limit:** `public/admin/config.yml` sets `max_file_size: 5242880` (5 MB). Decap CMS blocks larger uploads in the media library.
-- **Format filtering is not enforced by Decap CMS 3.17.0.** The built-in image widget has no file-type filter. The format and HEIC warnings are helper text only. Do not upload HEIC files. If a HEIC file is uploaded by mistake, delete it from the entry and upload a JPG copy instead. The file can stay in Git history, so remove it from the repository in a cleanup commit if it is not needed.
+- **HEIC and HEIF photos from iPhone are converted to JPG in the browser before upload.** `public/admin/heic-upload.js` uses the local converter in `public/admin/vendor/` (heic-to `1.6.7`, WebAssembly). The photo is not sent to an external service. The original HEIC file is not uploaded. The CMS shows a message while it converts and changes the file name to `.jpg` (for example `img_5657.heic` → `img_5657.jpg`).
+- **Conversion errors:** if the HEIC photo cannot be read or the converted JPG is still larger than 5 MB, the CMS shows an error message and does not upload anything. In that case, use a smaller photo or a JPG copy.
+- **Same-name files:** if a JPG with the same name already exists in the media library, Decap CMS asks before it replaces the file. Check the name before you confirm.
+- **5 MB size limit:** `public/admin/config.yml` sets `max_file_size: 5242880` (5 MB). Decap CMS blocks larger uploads in the media library. The limit applies to the converted JPG.
+- **Format filtering is not enforced by Decap CMS 3.20.0.** The built-in image widget has no file-type filter. HEIC/HEIF files are converted before upload; other unsupported formats are not blocked. Use JPG, JPEG, PNG, or WEBP.
+- **Existing images in the image picker:** each collection with image fields sets `media_folder: /public/images/uploads` and `public_folder: /images/uploads`. The leading `/` on `media_folder` keeps the folder at the repository root; without it, Decap resolves the folder inside each entry folder. This lets the entry-level image picker list the existing images in the Media Library. The picker shows JPG, JPEG, PNG, WEBP, GIF, BMP, TIFF, SVG, and AVIF files; it hides HEIC/HEIF files.
+- **Immediate preview:** after you select or upload an image in an entry, the image field shows the local preview at once, before Save Draft. Decap CMS `3.20.0` keeps the draft image in memory for this preview.
 - **How to attach an image:**
   1. Open the entry in the CMS.
   2. Click the image field, then **Choose an image**.
-  3. Upload a JPG, JPEG, PNG, or WEBP file that is 5 MB or smaller. You can also select an existing image from the media library.
+  3. Upload a JPG, JPEG, PNG, WEBP, or HEIC/HEIF file that is 5 MB or smaller after conversion. You can also select an existing image from the media library.
   4. Add clear **Image Alt Text** for screen readers.
   5. Use **Save Draft** to keep working, or **Publish** when the entry is ready.
 
@@ -99,7 +102,7 @@ Three states are different and stored in different places:
 
 - **Save Draft** saves your work to the CMS editorial workflow (a draft branch and pull request). The draft is not on the public website yet. Only entries with **Website Visibility** set to **Published** appear on the website after publishing.
 - **Publish** moves the editorial workflow entry forward and, after the pull request is merged, triggers the GitHub Pages build. Publish does not change **Website Visibility**. Set **Website Visibility** to **Published** when the entry is ready to show on the site.
-- **Draft image preview limitation:** when you select a new image while editing, the CMS shows a local preview from your computer. After you click **Save Draft** and reopen the entry, that new image preview can show as broken because the image file is on the draft branch, not on the public `main` branch. Existing published images preview normally. This is a Decap CMS limitation with GitHub Pages and editorial workflow; the CMS does not have a setting to fix it. Temporary guidance: check the image on your computer before upload, use an existing published image when possible, and check the image on the live site after **Publish** and the GitHub Pages build finish. Do not paste temporary preview links into content fields.
+- **Draft image preview:** when you select a new image while editing, the CMS shows the local preview at once. After you click **Save Draft** and reopen the entry, the CMS loads the draft image from the draft branch, so the preview still works. The image file becomes public after **Publish** and the GitHub Pages build finish. Do not paste temporary preview links into content fields.
 
 ## Media and documents (P04-T03)
 
