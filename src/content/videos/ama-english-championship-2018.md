@@ -2,7 +2,7 @@
 title: AMA English Championship 2018
 slug: ama-english-championship-2018
 description: Archival video of the 2018 AMA English Championship in Da Nang, Vietnam.
-status: draft
+status: published
 featured: true
 order: 1
 category: Educational Competitions
