@@ -13,6 +13,79 @@
 
     <script>
       (function () {
+        /* ------------------------------------------------------------------
+           CMS media preview base path.
+
+           Stored media paths are site-root paths such as /images/uploads/x.jpg
+           and /documents/x.pdf. Decap CMS uses those paths as-is for preview
+           URLs, so the browser resolves them from the domain root. On GitHub
+           Pages the site lives under a base path (for example
+           /amy-nguyen-portfolio), so those preview URLs miss the base path.
+
+           This script rewrites only the preview DOM attributes in the admin
+           page. It does not change stored content values. External URLs and
+           paths that already contain the base path are left unchanged.
+        ------------------------------------------------------------------ */
+        var adminBase = window.location.pathname
+          .replace(/\/admin(?:\/.*)?$/, '')
+          .replace(/\/+$/, '');
+
+        function resolveMediaUrl(value) {
+          if (typeof value !== 'string' || !value) return value;
+          // External URLs, protocol-relative URLs and anchors pass through.
+          if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return value;
+          if (!adminBase) return value;
+          // Already contains the base path: do not add it again.
+          if (value === adminBase || value.indexOf(adminBase + '/') === 0) return value;
+          if (value.charAt(0) !== '/') return value;
+          // Public folders configured in config.yml.
+          if (value.indexOf('/images/') === 0 || value.indexOf('/documents/') === 0) {
+            return adminBase + value;
+          }
+          return value;
+        }
+
+        function rewriteAttribute(element, attribute) {
+          var current = element.getAttribute(attribute);
+          if (!current) return;
+          var fixed = resolveMediaUrl(current);
+          if (fixed !== current) element.setAttribute(attribute, fixed);
+        }
+
+        function rewriteElement(element) {
+          if (!element || element.nodeType !== 1) return;
+          var tag = element.tagName;
+          if (tag === 'IMG' || tag === 'SOURCE') rewriteAttribute(element, 'src');
+          if (tag === 'A') rewriteAttribute(element, 'href');
+          if (tag === 'VIDEO') rewriteAttribute(element, 'poster');
+        }
+
+        function scanAdminMedia(root) {
+          if (!root) return;
+          rewriteElement(root);
+          if (!root.querySelectorAll) return;
+          var nodes = root.querySelectorAll('img[src], source[src], a[href], video[poster]');
+          for (var i = 0; i < nodes.length; i += 1) rewriteElement(nodes[i]);
+        }
+
+        var mediaScanQueued = false;
+        function queueMediaScan() {
+          if (mediaScanQueued) return;
+          mediaScanQueued = true;
+          window.requestAnimationFrame(function () {
+            mediaScanQueued = false;
+            scanAdminMedia(document.getElementById('nc-root') || document.body);
+          });
+        }
+
+        new MutationObserver(queueMediaScan).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['src', 'href', 'poster'],
+        });
+        window.addEventListener('load', queueMediaScan);
+
         var cmsVersion = '3.17.0';
         var cmsScript = 'https://cdn.jsdelivr.net/npm/decap-cms@' + cmsVersion + '/dist/decap-cms.js';
         var configUrl = new URL('./config.yml', window.location.href).toString();
@@ -54,6 +127,7 @@
               return;
             }
             startCms();
+            queueMediaScan();
           })
           .catch(function () {
             showSetupNotice();

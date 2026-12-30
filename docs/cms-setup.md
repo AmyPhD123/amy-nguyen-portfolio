@@ -67,6 +67,8 @@ Path mapping in `public/admin/config.yml`:
 
 The frontend applies the GitHub Pages base path once and percent-encodes spaces and Unicode characters in file names. Existing pages do not change when the owner replaces the CV PDF or other documents through the CMS.
 
+The CMS admin page also applies the deploy base path to media previews (images and PDF links). Decap CMS uses stored root-relative paths as-is for previews, so the preview URL misses the base path without this rewrite. The rewrite is in `public/admin/index.html`. It changes only the admin preview, not the stored content values. External URLs pass through. Paths that already contain the base path are not changed.
+
 The Decap `file` widget has no built-in PDF-only upload restriction. The PDF-only rule is guidance for the owner, not enforced validation. Keep PDFs small and optimized before upload.
 
 ### Public-content privacy warnings
