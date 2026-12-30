@@ -33,7 +33,8 @@ backend:
 publish_mode: editorial_workflow
 
 # Media: images go to public/images/uploads and are saved as /images/uploads/...
-# Each collection with image fields repeats media_folder/public_folder so the
+# Each collection with image fields sets absolute media_folder/public_folder paths
+# (the leading / stops Decap from resolving media_folder inside the entry folder) so the
 # entry-level image picker can list existing Media Library images (Decap only
 # loads library folders that are set on the collection or field).
 # Media upload size limit (bytes). Decap CMS enforces this limit in the media library.
@@ -57,7 +58,7 @@ collections:
   # ------------------------------------------------------------------
 
   - name: education
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Education
     label_singular: Education Entry
@@ -137,7 +138,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: professional-experience
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Professional Experience
     label_singular: Experience Entry
@@ -219,7 +220,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: leadership-impact
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Leadership & Impact
     label_singular: Leadership Entry
@@ -281,7 +282,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: research-interests
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Research Interests
     label_singular: Research Interest
@@ -317,7 +318,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text about this prospective research interest.' }
 
   - name: research-writing
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Research & Writing
     label_singular: Research & Writing Entry
@@ -384,7 +385,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: books-publications
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Books & Publications
     label_singular: Publication
@@ -436,7 +437,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this publication.' }
 
   - name: honors-recognition
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Honors & Recognition
     label_singular: Honor or Recognition
@@ -473,7 +474,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: photo-albums
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Photo Albums
     label_singular: Photo Album
@@ -525,7 +526,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional album description.' }
 
   - name: videos
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Videos
     label_singular: Video
@@ -571,7 +572,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this video.' }
 
   - name: news-updates
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: News & Updates
     label_singular: News Update
@@ -607,7 +608,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Main text of this news update.' }
 
   - name: workshops
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Workshops
     label_singular: Workshop
@@ -681,7 +682,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this workshop.' }
 
   - name: community-initiatives
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Community Initiatives
     label_singular: Community Initiative Activity
@@ -751,7 +752,7 @@ collections:
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this activity.' }
 
   - name: credentials-certifications
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Credentials & Certifications
     label_singular: Credential or Certification
@@ -864,7 +865,7 @@ collections:
               - { label: Biography, name: biography, widget: text, required: false }
 
   - name: homepage
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Homepage
     files:
@@ -911,7 +912,7 @@ collections:
                   - { label: Internal Path, name: path, widget: string, hint: 'Site path, for example /contact/.' }
 
   - name: about
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: About Me
     files:
@@ -1151,7 +1152,7 @@ collections:
                   - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: item, widget: text }, default: [], required: false }
 
   - name: teacher-professional-development-page
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Teacher Professional Development Page
     files:
@@ -1234,7 +1235,7 @@ collections:
                   - { label: File, name: path, widget: file, media_folder: /public/documents, public_folder: /documents }
 
   - name: uom-mam-xanh-page
-    media_folder: public/images/uploads
+    media_folder: /public/images/uploads
     public_folder: /images/uploads
     label: Uom Mam Xanh Page
     files:

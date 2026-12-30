@@ -64,7 +64,7 @@ Three states are different and stored in different places:
 - **Same-name files:** if a JPG with the same name already exists in the media library, Decap CMS asks before it replaces the file. Check the name before you confirm.
 - **5 MB size limit:** `public/admin/config.yml` sets `max_file_size: 5242880` (5 MB). Decap CMS blocks larger uploads in the media library. The limit applies to the converted JPG.
 - **Format filtering is not enforced by Decap CMS 3.20.0.** The built-in image widget has no file-type filter. HEIC/HEIF files are converted before upload; other unsupported formats are not blocked. Use JPG, JPEG, PNG, or WEBP.
-- **Existing images in the image picker:** each collection with image fields sets `media_folder: public/images/uploads` and `public_folder: /images/uploads`. This lets the entry-level image picker list the existing images in the Media Library, and it accepts all of them except HEIC/HEIF files (the picker shows JPG, JPEG, PNG, WEBP, GIF, BMP, TIFF, SVG, and AVIF).
+- **Existing images in the image picker:** each collection with image fields sets `media_folder: /public/images/uploads` and `public_folder: /images/uploads`. The leading `/` on `media_folder` keeps the folder at the repository root; without it, Decap resolves the folder inside each entry folder. This lets the entry-level image picker list the existing images in the Media Library. The picker shows JPG, JPEG, PNG, WEBP, GIF, BMP, TIFF, SVG, and AVIF files; it hides HEIC/HEIF files.
 - **Immediate preview:** after you select or upload an image in an entry, the image field shows the local preview at once, before Save Draft. Decap CMS `3.20.0` keeps the draft image in memory for this preview.
 - **How to attach an image:**
   1. Open the entry in the CMS.
