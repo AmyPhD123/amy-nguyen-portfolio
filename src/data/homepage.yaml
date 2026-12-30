@@ -3,25 +3,29 @@ homepage:
   heading: Amy Nguyen
   subheading: Thi Tra My Nguyen
   eyebrow: Education · Leadership · Research
-  intro: Educator, founder, and educational leader with over two decades of
-    experience in teaching, academic management, and institutional leadership. I
-    am pursuing graduate study in the United States while connecting professional
-    experience with academic inquiry.
+  intro: Connecting educational practice, institutional leadership, and scholarly
+    inquiry to advance organizational capacity and meaningful educational
+    impact.
   portraitAlt: Professional portrait of Amy Nguyen
   primaryCta:
-    label: Explore Research
+    label: Explore Research Interests
     path: /research/interests/
   tagline: Education. Leadership. Research. Impact.
   introduction:
-    eyebrow: PROFESSIONAL OVERVIEW
-    title: Practice-Informed Leadership in Education
+    eyebrow: From Practice to Research
+    title: Bridging Educational Leadership and Scholarly Inquiry
     paragraphs:
-      - I am an educator, founder, and educational leader whose work spans
-        teaching, academic management, and institutional leadership. My career
-        has focused on supporting educators, developing learning programs, and
-        strengthening the capacity of educational organizations.
-      - Today, I continue my graduate education in the United States while
-        bringing my professional experience into academic inquiry. My current
-        focus connects leadership practice, organizational capacity, and
-        institutional effectiveness in higher education.
+      - My professional journey has brought together classroom teaching, teacher
+        development, institutional management, educational entrepreneurship, and
+        community engagement. These experiences have shaped my understanding of
+        how educational institutions develop people, strengthen organizational
+        capacity, and serve their communities.
+      - I am now exploring how institutional governance, organizational
+        practices, and emerging technologies can support more effective and
+        socially responsible educational institutions. This portfolio brings
+        together my academic background, professional experiences, research
+        interests, and selected contributions.
+  secondaryCta:
+    label: Academic CV
+    path: /cv/
   identity: Educator · Founder · Educational Leader · Aspiring Researcher
