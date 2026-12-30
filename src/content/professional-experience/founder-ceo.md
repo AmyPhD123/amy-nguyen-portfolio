@@ -1,21 +1,23 @@
 ---
 title: Founder & CEO
 slug: amazing-founder-ceo
-description: Founded and led an education services company in Vietnam,
-  overseeing strategic development, educational services, organizational
-  operations, and international education consulting.
+description: Founded an education services company in Vietnam in 2019 and led
+  its operations from October 2020 to August 2024, overseeing strategic
+  development, educational service delivery, organizational management,
+  international education consulting, and cross-border educational engagement.
 status: published
 featured: true
 order: 2
 category: Educational Entrepreneurship
 tags:
   - Educational Entrepreneurship
-  - Executive Leadership
-  - Strategic Management
-  - Educational Services
+  - Strategic Leadership
+  - Organizational Management
   - International Education
-  - Organizational Development
-  - Education Consulting
+  - Educational Consulting
+  - Institutional Capacity
+  - Cross-Cultural Engagement
+image: /images/uploads/amy-nguyen-amazing-founder-ceo.jpg
 imageAlt: Professional portrait of Amy Nguyen, Founder and CEO of AMAZING
   Service and Education Company Limited.
 organization: AMAZING Service and Education Company Limited
@@ -24,21 +26,25 @@ location: Da Nang, Vietnam
 startDate: October 2020
 endDate: August 2024
 responsibilities:
-  - Established the company's strategic direction and educational service
-    priorities.
-  - Oversaw organizational management and day-to-day business operations.
-  - Led the development and delivery of English language education services.
-  - Provided international education and study-abroad consulting services.
-  - Oversaw educational service quality and organizational development.
+  - Directed the company's strategic planning, organizational development, and
+    educational service operations.
+  - Designed and oversaw educational consulting services supporting students and
+    families in international education planning.
+  - Managed organizational resources, operational processes, and service quality.
+  - Developed relationships with educational institutions and international
+    education partners.
+  - Oversaw student advising, program coordination, and cross-cultural
+    educational engagement.
 contributions:
-  - Established an independent educational services enterprise drawing on
-    extensive experience in teaching and educational leadership.
-  - Supported students and families in exploring international education
-    pathways.
-  - Applied educational leadership experience to entrepreneurial decision-making
-    and organizational management.
-  - Connected English language education with broader academic and international
-    education opportunities.
+  - Established an independent educational enterprise integrating educational
+    services, professional expertise, and international education consulting.
+  - Developed student-centered educational advising practices to support
+    informed academic and career decisions.
+  - Facilitated cross-cultural learning opportunities through international
+    educational engagement and student mobility initiatives.
+  - Applied extensive experience in language education and institutional
+    leadership to entrepreneurial decision-making and organizational
+    development.
 achievements:
   - Legally established AMAZING Service and Education Company Limited on
     September 13, 2019, as its founder, sole owner, and registered director.
