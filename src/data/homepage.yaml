@@ -3,9 +3,12 @@ homepage:
   heading: Amy Nguyen
   subheading: Thi Tra My Nguyen
   eyebrow: Education · Leadership · Research
-  intro: Connecting educational practice, institutional leadership, and scholarly
-    inquiry to advance organizational capacity and meaningful educational
-    impact.
+  intro: With nearly two decades of experience in education, professional
+    development, and institutional leadership, I bring a practice-informed
+    perspective to research on institutional governance, organizational
+    capacity, and technology-enabled educational innovation. My work is guided
+    by a commitment to expanding educational opportunities and strengthening the
+    institutions that serve diverse communities.
   portraitAlt: Professional portrait of Amy Nguyen
   primaryCta:
     label: Explore Research Interests
@@ -28,4 +31,4 @@ homepage:
   secondaryCta:
     label: Academic CV
     path: /cv/
-  identity: Educator · Founder · Educational Leader · Aspiring Researcher
+  identity: Educator · Founder · Educational Leader · Emerging Researcher
