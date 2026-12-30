@@ -17,7 +17,7 @@ tags:
   - Educational Consulting
   - Institutional Capacity
   - Cross-Cultural Engagement
-image: /images/uploads/amy-nguyen-amazing-founder-ceo.jpg
+image: /images/uploads/ao-hoa-vuong.jpg
 imageAlt: Professional portrait of Amy Nguyen, Founder and CEO of AMAZING
   Service and Education Company Limited.
 organization: AMAZING Service and Education Company Limited
@@ -53,7 +53,9 @@ achievements:
   - Organized an international educational experience in the United States
     involving seven Vietnamese students.
 caseStudy: none
-videoLinks: []
+gallery: []
+videoLinks:
+  - https://www.youtube.com/watch?v=h2TfyaWiVYM
 ---
 ## Founding and Strategic Leadership
 
