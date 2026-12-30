@@ -14,6 +14,11 @@ tags:
   - Applied Linguistics
   - Pedagogy
   - Undergraduate Education
+attachments:
+  - title: Bachelor’s Degree Certificate
+    description: Bachelor’s degree certificate in English Teacher Education.
+    publicAcknowledged: yes
+    path: /documents/cover_photo.jpg
 institution: University of Foreign Language Studies, The University of Danang
 program: Bachelor of Arts (BA)
 fieldOfStudy: English Teacher Education
