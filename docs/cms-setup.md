@@ -135,9 +135,11 @@ The Decap `file` widget has no built-in PDF-only upload restriction. The PDF-onl
 
 - New collection: **Credentials & Certifications** (`src/content/credentials-certifications`). Published entries appear at `/experience/credentials/` and in the Experience navigation menu.
 - Set **Website Visibility** to Published to show an entry on the website. CMS Publish does not change this field.
-- Education, Professional Experience, and Credentials & Certifications have a **Supporting Documents** list. You can add more than one document to each entry.
-- Every supporting document needs the **Public Sharing Acknowledgement** before the entry can be saved. Only acknowledged files appear on the public website.
+- Education, Professional Experience, and Credentials & Certifications use the **Supporting Documents** list as the primary place for supporting files. You can add more than one document to each entry. The legacy **Document** field was removed from these editors.
+- Every supporting document needs the **Public Sharing Acknowledgement** before the entry can be saved. Only acknowledged files appear on the public website. Legacy document links that already exist in an entry stay supported for backward compatibility and are never marked acknowledged automatically.
 - Supporting document files go to `public/documents/` and are stored as `/documents/...`. Everything in `public/` is public, including draft files.
+- **Stable Slug** is a technical field used for stable links. Leave it empty to use the file name.
+- Kept editor fields include the **Document** fields for Leadership Impact, Honors & Recognition, and Research Interests, and the dedicated **PDF File** fields for Research & Writing, Books & Publications, and Academic CV. These serve distinct purposes and are not duplicates of Supporting Documents.
 
 ## Untested until first deployment
 
