@@ -326,20 +326,40 @@ const photoAlbums = defineCollection({
   }),
 });
 
-const supportedVideoHosts = new Set([
-  'youtube.com',
-  'www.youtube.com',
-  'm.youtube.com',
-  'youtu.be',
-  'vimeo.com',
-  'www.vimeo.com',
-  'player.vimeo.com',
-]);
+const youtubeIdPattern = /^[A-Za-z0-9_-]{11}$/;
 
+/**
+ * HTTPS YouTube and Vimeo video URLs. Keep in sync with the videoUrl pattern
+ * in public/admin/config.yml (watch, youtu.be, Shorts, Vimeo, and player URLs).
+ */
 function isSupportedVideoUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' && supportedVideoHosts.has(parsed.hostname.toLowerCase());
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.replace(/^\//, '').replace(/\/$/, '');
+      return youtubeIdPattern.test(id);
+    }
+
+    if (host === 'youtube.com' || host === 'www.youtube.com' || host === 'm.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        return youtubeIdPattern.test(parsed.searchParams.get('v') ?? '');
+      }
+      const match = parsed.pathname.match(/^\/shorts\/([^/]+)\/?$/);
+      return Boolean(match && youtubeIdPattern.test(match[1]));
+    }
+
+    if (host === 'vimeo.com' || host === 'www.vimeo.com') {
+      return /^\/[0-9]+(?:\/[A-Za-z0-9]+)?\/?$/.test(parsed.pathname);
+    }
+
+    if (host === 'player.vimeo.com') {
+      return /^\/video\/[0-9]+\/?$/.test(parsed.pathname);
+    }
+
+    return false;
   } catch {
     return false;
   }
