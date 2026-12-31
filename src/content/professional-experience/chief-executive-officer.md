@@ -103,7 +103,10 @@ gallery:
     caption: AMA Da Nang Award Ceremony — public speaking, student recognition, and
       educational leadership.
 videoLinks:
-  - https://www.facebook.com/reel/390485861510511
+  - https://www.youtube.com/watch?v=GK9njCGJGBM
+  - https://www.youtube.com/watch?v=cqoxaHt9_GI
+  - https://www.youtube.com/watch?v=eIUSmkHVPBc
+  - https://www.youtube.com/watch?v=hhIO64iMdsU
 ---
 From June 2015 to September 2020, I served as Chief Executive Officer of AMA Da Nang Education Joint Stock Company, following my previous role as Deputy Director at AMA Da Nang English Center.
 
