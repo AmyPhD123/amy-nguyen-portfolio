@@ -35,6 +35,10 @@ responsibilities:
     education partners.
   - Oversaw student advising, program coordination, and cross-cultural
     educational engagement.
+  - Led digital transformation initiatives, including the development of online
+    learning products and the diversification of educational services.
+  - Managed international education partnerships and IELTS registration services
+    in collaboration with IDP Education Vietnam.
 contributions:
   - Established an independent educational enterprise integrating educational
     services, professional expertise, and international education consulting.
@@ -45,13 +49,27 @@ contributions:
   - Applied extensive experience in language education and institutional
     leadership to entrepreneurial decision-making and organizational
     development.
+  - Advanced digital transformation in educational service delivery through
+    online learning products and strategic business adaptation.
+  - Developed a student mobility initiative in collaboration with American
+    Education Pathways, supporting access to U.S. educational opportunities.
 achievements:
   - Legally established AMAZING Service and Education Company Limited on
     September 13, 2019, as its founder, sole owner, and registered director.
   - Led the company's educational service and consulting operations from October
     2020 to August 2024.
-  - Organized an international educational experience in the United States
-    involving seven Vietnamese students.
+  - Led digital transformation beginning in 2021, introducing online learning
+    products and diversifying revenue streams.
+  - Developed a student mobility initiative with American Education Pathways and
+    supported 10 students in gaining admission to U.S. secondary schools and
+    universities.
+  - Organized a three-week, multi-state U.S. educational summer program for
+    eight Vietnamese students aged 9–14.
+  - "Achieved IDP Education Silver Partner recognition for three consecutive
+    years: 2022, 2023, and 2024."
+  - Received a Certificate of Merit from the Chairman of Thanh Khe District
+    People's Committee in 2021, recognizing the company's contributions to local
+    socioeconomic development.
 caseStudy: none
 gallery: []
 videoLinks:
@@ -63,17 +81,27 @@ AMAZING Service and Education Company Limited was legally established on Septemb
 
 The company represented an important transition in my professional journey from educational practitioner and institutional leader to educational entrepreneur.
 
-## Educational Services and International Engagement
+## Educational Services and Digital Transformation
 
 As Founder and CEO, I oversaw strategic planning, organizational operations, educational service development, and international education consulting.
 
+Beginning in 2021, I led digital transformation initiatives, introducing online learning products, adapting educational service delivery, and diversifying revenue streams in response to changing educational and market conditions.
+
+## International Education and Student Mobility
+
 My work focused on supporting students and families in navigating educational opportunities, making informed academic decisions, and preparing for international learning environments.
 
-Through international educational engagement, I also facilitated opportunities for Vietnamese students to gain exposure to different educational systems and cross-cultural learning experiences, including a U.S. summer program involving seven students.
+Through collaboration with American Education Pathways, I developed a student mobility initiative and supported 10 students in gaining admission to U.S. secondary schools and universities.
+
+I also organized a three-week, multi-state educational summer program in the United States for eight Vietnamese students aged 9–14, providing opportunities for experiential learning and cross-cultural engagement.
+
+Beginning in 2022, the company served as an IDP IELTS Registration Partner and achieved Silver Partner recognition for three consecutive years, from 2022 to 2024.
 
 ## Organizational Leadership and Institutional Learning
 
-Leading an independent educational enterprise provided firsthand experience with organizational decision-making, resource allocation, strategic adaptation, service quality, and institutional development.
+Leading an independent educational enterprise provided firsthand experience with organizational decision-making, resource allocation, strategic adaptation, digital transformation, service quality, and institutional development.
+
+In 2021, the company received a Certificate of Merit from the Chairman of Thanh Khe District People's Committee in recognition of its contributions to local socioeconomic development.
 
 This experience strengthened my understanding of how leadership practices, organizational capacity, and institutional structures influence educational service delivery and access to educational opportunities.
 
