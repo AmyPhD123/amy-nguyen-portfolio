@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { getSafeVideoLinks } from '../lib/content';
+import { isFacebookVideoUrl } from '../lib/video';
 
 interface Props {
   links?: readonly string[];
@@ -28,7 +29,11 @@ const linkActionClass =
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>View Video {videos.length > 1 ? index + 1 : ''}</span>
+              <span>
+                {isFacebookVideoUrl(video)
+                  ? 'Watch on Facebook'
+                  : `View Video${videos.length > 1 ? ` ${index + 1}` : ''}`}
+              </span>
               <span class="sr-only"> (opens in a new tab)</span>
               <Icon name="external-link" class="h-4 w-4" />
             </a>

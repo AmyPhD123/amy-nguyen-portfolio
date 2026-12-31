@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob, file } from 'astro/loaders';
+import { isSupportedVideoUrl } from './lib/video';
 
 /* ------------------------------------------------------------------
    Shared field groups
@@ -373,52 +374,13 @@ const photoAlbums = defineCollection({
   }),
 });
 
-const youtubeIdPattern = /^[A-Za-z0-9_-]{11}$/;
-
-/**
- * HTTPS YouTube and Vimeo video URLs. Keep in sync with the videoUrl pattern
- * in public/admin/config.yml (watch, youtu.be, Shorts, Vimeo, and player URLs).
- */
-function isSupportedVideoUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
-    const host = parsed.hostname.toLowerCase();
-
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.replace(/^\//, '').replace(/\/$/, '');
-      return youtubeIdPattern.test(id);
-    }
-
-    if (host === 'youtube.com' || host === 'www.youtube.com' || host === 'm.youtube.com') {
-      if (parsed.pathname === '/watch') {
-        return youtubeIdPattern.test(parsed.searchParams.get('v') ?? '');
-      }
-      const match = parsed.pathname.match(/^\/shorts\/([^/]+)\/?$/);
-      return Boolean(match && youtubeIdPattern.test(match[1]));
-    }
-
-    if (host === 'vimeo.com' || host === 'www.vimeo.com') {
-      return /^\/[0-9]+(?:\/[A-Za-z0-9]+)?\/?$/.test(parsed.pathname);
-    }
-
-    if (host === 'player.vimeo.com') {
-      return /^\/video\/[0-9]+\/?$/.test(parsed.pathname);
-    }
-
-    return false;
-  } catch {
-    return false;
-  }
-}
-
 const videos = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/videos' }),
   schema: z.object({
     ...commonFields,
     thumbnail: z.string().optional(),
     videoUrl: z.url().refine(isSupportedVideoUrl, {
-      message: 'Use an HTTPS YouTube or Vimeo video URL.',
+      message: 'Use an HTTPS YouTube, Vimeo, or Facebook video URL.',
     }),
     eventDate: z.coerce.date().optional(),
   }),

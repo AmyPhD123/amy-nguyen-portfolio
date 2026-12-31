@@ -81,9 +81,9 @@ Three states are different and stored in different places:
 4. Under **Gallery Images**, click **Add** for each photo. Select the image and add **Alt Text** for every photo. Alt Text is required. Add a caption if useful.
 5. Set **Website Visibility** to **Published** and click **Publish**. Only Published albums appear on the website.
 
-## Videos (YouTube and Vimeo links only)
+## Videos (YouTube, Vimeo, and Facebook links)
 
-- The **Videos** collection stores external video links. Direct MP4 or MOV file uploads are not supported. Upload the video to YouTube or Vimeo first.
+- The **Videos** collection stores external video links. Direct MP4 or MOV file uploads are not supported. Upload the video to YouTube, Vimeo, or Facebook first.
 - **How to add a video:**
   1. Open **Videos** in the CMS and create a new entry.
   2. Add the **Title** and **Description**.
@@ -93,10 +93,14 @@ Three states are different and stored in different places:
      - `https://www.youtube.com/shorts/VIDEO_ID`
      - `https://vimeo.com/123456789`
      - `https://player.vimeo.com/video/123456789`
+     - `https://www.facebook.com/reel/VIDEO_ID` (Reels)
+     - `https://www.facebook.com/watch/?v=VIDEO_ID` (Watch)
+     - `https://www.facebook.com/username/videos/VIDEO_ID` (Videos)
+     - `https://fb.watch/SHORT_CODE/` or `https://www.facebook.com/share/v/SHARE_CODE/` (shared videos)
   4. Optional: add a **Thumbnail** image (JPG, JPEG, PNG, or WEBP, max 5 MB) and **Image Alt Text**.
   5. Set **Website Visibility** to **Published** and click **Publish**.
-- Invalid links (for example `http://` links, shortened non-YouTube links, Vimeo passwords, or other video sites) are rejected by the CMS. The Astro content schema uses the same rules at build time. The site links to the external video; it does not load or play the video automatically.
-- **Professional Experience video links:** the **Video Links** field in a Professional Experience entry shows links on the Experience page and on the AMA page when that entry is used for the AMA case study. For the public **Media > Videos** page, add the video in the **Videos** collection instead.
+- Invalid links (for example `http://` links, shortened non-YouTube links, Vimeo passwords, or other video sites) are rejected by the CMS. The Astro content schema uses the same rules at build time. The site links to the external video; it does not load or play the video automatically. Facebook video links show a **Watch on Facebook** button.
+- **Professional Experience video links:** the **Video Links** field in a Professional Experience entry shows links on the Experience page and on the AMA page when that entry is used for the AMA case study. For the public **Media > Videos** page, add the video in the **Videos** collection instead. Facebook video links show a **Watch on Facebook** button.
 
 ## Save Draft and Publish
 

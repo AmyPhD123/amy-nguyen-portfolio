@@ -208,7 +208,7 @@ collections:
           - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube, Vimeo, or Facebook videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this entry.' }
 
   - name: leadership-impact
@@ -524,9 +524,9 @@ collections:
         widget: string
         required: true
         pattern:
-          - '^https://(?:(?:(?:www|m)\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=[A-Za-z0-9_-]{11}(?:[&#].*)?|shorts/[A-Za-z0-9_-]{11}/?(?:\?.*)?)|youtu\.be/[A-Za-z0-9_-]{11}(?:\?.*)?|(?:www\.)?vimeo\.com/[0-9]+(?:/[A-Za-z0-9]+)?/?(?:\?.*)?|player\.vimeo\.com/video/[0-9]+/?(?:\?.*)?)$'
-          - 'Use a full HTTPS YouTube or Vimeo link. Examples: https://www.youtube.com/watch?v=VIDEO_ID, https://youtu.be/VIDEO_ID, https://www.youtube.com/shorts/VIDEO_ID, https://vimeo.com/123456789. Do not upload MP4 or MOV files.'
-        hint: 'Paste a full HTTPS YouTube or Vimeo link. Supported: youtube.com/watch, youtu.be, youtube.com/shorts, vimeo.com/ID, player.vimeo.com/video/ID. Do not upload MP4 or MOV files; host the video on YouTube or Vimeo first.'
+          - '^https://(?:(?:(?:www|m)\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=[A-Za-z0-9_-]{11}(?:[&#].*)?|shorts/[A-Za-z0-9_-]{11}/?(?:\?.*)?)|youtu\.be/[A-Za-z0-9_-]{11}(?:\?.*)?|(?:www\.)?vimeo\.com/[0-9]+(?:/[A-Za-z0-9]+)?/?(?:\?.*)?|player\.vimeo\.com/video/[0-9]+/?(?:\?.*)?|(?:(?:(?:www|m|web)\.)?facebook\.com/(?:reels?|share/r)/[A-Za-z0-9_-]+/?(?:\?.*)?|(?:(?:www|m|web)\.)?facebook\.com/share/v/[A-Za-z0-9_-]+/?(?:\?.*)?|(?:(?:www|m|web)\.)?facebook\.com/watch/?\?(?:[^#]*&)?v=[0-9]+(?:[&#].*)?|(?:(?:www|m|web)\.)?facebook\.com/(?:[A-Za-z0-9._-]+/)?video\.php/?\?(?:[^#]*&)?v=[0-9]+(?:[&#].*)?|(?:(?:www|m|web)\.)?facebook\.com/(?:(?:groups/[A-Za-z0-9._-]+|[A-Za-z0-9._-]+)/)?videos/(?:[A-Za-z0-9._-]+/)?[0-9]+/?(?:\?.*)?|fb\.watch/[A-Za-z0-9_-]+/?(?:\?.*)?))$'
+          - 'Use a full HTTPS YouTube, Vimeo, or Facebook link. Examples: https://www.youtube.com/watch?v=VIDEO_ID, https://youtu.be/VIDEO_ID, https://www.youtube.com/shorts/VIDEO_ID, https://vimeo.com/123456789, https://www.facebook.com/reel/390485861510511, https://www.facebook.com/watch/?v=1234567890, https://fb.watch/abc123/. Do not upload MP4 or MOV files.'
+        hint: 'Paste a full HTTPS YouTube, Vimeo, or Facebook link. Supported: youtube.com/watch, youtu.be, youtube.com/shorts, vimeo.com/ID, player.vimeo.com/video/ID, and Facebook Reels, Videos, Watch, or shared video links (facebook.com/reel/ID, facebook.com/watch/?v=ID, fb.watch or facebook.com/share/v/ link). Do not upload MP4 or MOV files; host the video on YouTube, Vimeo, or Facebook first.'
       - { label: Event Date, name: eventDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
       - { label: Page Content, name: body, widget: markdown, required: false, hint: 'Optional main text for this video.' }
 
@@ -624,7 +624,7 @@ collections:
           - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube, Vimeo, or Facebook videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - label: Public Training Materials
         name: materials
         widget: list
@@ -694,7 +694,7 @@ collections:
           - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
           - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
+      - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube, Vimeo, or Facebook videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
       - label: Public Documents
         name: documents
         widget: list
@@ -1170,7 +1170,7 @@ collections:
                   - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
                   - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
                   - { label: Caption, name: caption, widget: string, required: false }
-              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
+              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube, Vimeo, or Facebook videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
               - label: Selected Training Materials
                 name: materials
                 widget: list
@@ -1248,4 +1248,4 @@ collections:
                   - { label: Image, name: src, widget: image, hint: 'Supported formats: JPG, JPEG, PNG, WEBP (max 5 MB). HEIC/HEIF photos from iPhone are converted to JPG automatically before upload. Upload only an approved public photograph.' }
                   - { label: Alt Text, name: alt, widget: string, hint: 'Describe the image for screen readers.' }
                   - { label: Caption, name: caption, widget: string, required: false }
-              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube or Vimeo videos. For the public Media > Videos page, add the video in the Videos collection instead.' }
+              - { label: Video Links, name: videoLinks, widget: list, field: { label: Video URL, name: item, widget: string }, default: [], required: false, hint: 'Optional full https:// links to YouTube, Vimeo, or Facebook videos. For the public Media > Videos page, add the video in the Videos collection instead.' }

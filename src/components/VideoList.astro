@@ -7,6 +7,7 @@ import Icon from './Icon.astro';
 import EmptyState from './EmptyState.astro';
 import { sortVideosDesc } from '../lib/content';
 import { formatLongDate } from '../lib/academic';
+import { isFacebookVideoUrl } from '../lib/video';
 
 interface Props {
   entries: CollectionEntry<'videos'>[];
@@ -109,7 +110,11 @@ const videoDate = (entry: CollectionEntry<'videos'>): Date | undefined =>
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <span>Watch External Recording</span>
+                      <span>
+                        {isFacebookVideoUrl(entry.data.videoUrl)
+                          ? 'Watch on Facebook'
+                          : 'Watch External Recording'}
+                      </span>
                       <Icon name="external-link" class="h-4 w-4" />
                     </a>
                   </div>
