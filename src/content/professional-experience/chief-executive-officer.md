@@ -1,10 +1,10 @@
 ---
 title: Chief Executive Officer
 slug: ama-da-nang-chief-executive-officer
-description: Led academic operations, organizational development, human resource
-  management, strategic partnerships, and educational initiatives at AMA Da
-  Nang, overseeing approximately 120–150 staff members and educators and serving
-  more than 2,000 concurrently enrolled learners.
+description: Led academic and business operations, organizational development,
+  human resource management, strategic partnerships, and educational innovation
+  at AMA Da Nang, managing more than 100 local and international employees and
+  educators and serving over 2,000 learners.
 status: published
 featured: true
 order: 3
@@ -20,8 +20,9 @@ tags:
   - Teacher Professional Development
   - Community Engagement
   - Educational Innovation
+image: /images/uploads/anh-vuong.jpg
 organization: AMA Da Nang Education Joint Stock Company
-role: Deputy Director, later Chief Executive Officer
+role: Chief Executive Officer
 location: Da Nang, Vietnam
 startDate: June 2015
 endDate: September 2020
@@ -30,8 +31,7 @@ responsibilities:
     development.
   - Oversaw academic programs, curriculum implementation, and educational
     service quality.
-  - Managed approximately 120–150 local and international staff members and
-    educators.
+  - Managed more than 100 local and international employees and educators.
   - Oversaw human resource management, staff coordination, and professional
     development activities.
   - Managed organizational resources, operational planning, and institutional
@@ -45,8 +45,7 @@ responsibilities:
 contributions:
   - Contributed to the development of organizational capacity through academic
     management, staff development, and institutional coordination.
-  - Supported the delivery of educational services to more than 2,000
-    concurrently enrolled learners.
+  - Supported the delivery of educational services to over 2,000 learners.
   - Strengthened collaboration among educational institutions, schools,
     families, and community stakeholders.
   - Developed educational initiatives connecting classroom learning with
@@ -58,31 +57,39 @@ contributions:
   - Supported teacher professional development and the continuous improvement of
     educational practices.
 achievements:
-  - Progressed from Deputy Director to Chief Executive Officer of AMA Da Nang.
-  - Managed an educational organization with approximately 120–150 staff members
-    and educators.
-  - Oversaw educational operations serving more than 2,000 concurrently enrolled
-    learners.
+  - Managed an educational organization with more than 100 local and
+    international employees and educators.
+  - Oversaw educational operations serving over 2,000 learners.
+  - Developed and implemented SMART CE, an immersive, task-based English
+    learning model using simulated airports and corporate environments.
+  - Led organizational expansion through the opening of a new branch in May 2019.
   - Initiated and organized educational competitions, including AMA Got Talent,
     Colors of My Voice, and AMA English Championship 2019.
-  - Served as a judge in educational competitions and student talent development
-    initiatives.
-  - Developed collaborative relationships with schools, educational authorities,
-    and international education partners.
-  - Represented AMA Da Nang in educational media, public events, and
-    institutional engagement activities.
+  - Served as a judge in the AMA English Championship 2019 final, AMA Got
+    Talent, and Colors of My Voice.
+  - Expanded international education opportunities through strategic
+    partnerships with educational institutions in Singapore and the United
+    States.
+  - Hosted a national AMA leadership meeting in Da Nang, facilitating
+    institutional collaboration and professional exchange.
+  - Represented Vietnam as a delegate and speaker at the ASEAN–China Young
+    Entrepreneur Forum 2017 in Siem Reap, Cambodia.
+  - Represented AMA Da Nang in educational media, television interviews, public
+    events, and institutional engagement activities.
 caseStudy: ama
 videoLinks: []
 ---
-From June 2015 to September 2020, I served in executive leadership at AMA Da Nang Education Joint Stock Company, progressing from Deputy Director to Chief Executive Officer.
+From June 2015 to September 2020, I served as Chief Executive Officer of AMA Da Nang Education Joint Stock Company, following my previous role as Deputy Director at AMA Da Nang English Center.
 
-My responsibilities encompassed academic management, institutional operations, human resource management, strategic planning, organizational development, and educational partnerships.
+My responsibilities encompassed academic management, institutional operations, financial management, human resource management, strategic planning, organizational development, and educational partnerships.
 
-During this period, I managed approximately 120–150 local and international staff members and educators and oversaw educational operations serving more than 2,000 concurrently enrolled learners.
+During this period, I managed more than 100 local and international employees and educators and oversaw educational operations serving over 2,000 learners. I also led organizational expansion through the opening of a new branch in May 2019.
+
+A significant aspect of my leadership involved educational innovation, including the development and implementation of SMART CE, an immersive, task-based English learning model using simulated airports and corporate environments.
 
 Beyond institutional management, I initiated and organized educational competitions, student engagement programs, and collaborative initiatives involving schools, educators, families, and community stakeholders. These activities included AMA Got Talent, Colors of My Voice, and AMA English Championship 2019.
 
-My leadership experience also involved developing international education partnerships, supporting teacher professional development, and promoting educational access and community engagement.
+My leadership experience also involved developing international education partnerships, supporting teacher professional development, representing the organization in public media, and promoting educational access and community engagement.
 
 This period represents a formative chapter in my professional journey. It provided practical insights into institutional governance, organizational capacity, stakeholder collaboration, resource allocation, and the relationship between organizational effectiveness and educational outcomes.
 
