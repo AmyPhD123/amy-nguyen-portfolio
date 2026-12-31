@@ -65,8 +65,8 @@ achievements:
   - Led organizational expansion through the opening of a new branch in May 2019.
   - Initiated and organized educational competitions, including AMA Got Talent,
     Colors of My Voice, and AMA English Championship 2019.
-  - Served as a judge in the AMA English Championship 2019 final, AMA Got
-    Talent, and Colors of My Voice.
+  - Served as a judge in AMA Inspiration, AMA English Championship 2019, AMA's
+    Got Talent, and Colors of My Voice.
   - Expanded international education opportunities through strategic
     partnerships with educational institutions in Singapore and the United
     States.
@@ -77,7 +77,33 @@ achievements:
   - Represented AMA Da Nang in educational media, television interviews, public
     events, and institutional engagement activities.
 caseStudy: ama
-videoLinks: []
+gallery:
+  - src: /images/uploads/6.jpg
+    alt: Amy Nguyen serving as a judge alongside fellow panel members at AMA
+      Inspiration.
+    caption: AMA Inspiration — Amy Nguyen serving as a member of the judging panel.
+  - src: /images/uploads/4.jpg
+    alt: Amy Nguyen speaking on stage at the AMA's Got Talent 2019 final round.
+    caption: AMA's Got Talent 2019 — executive leadership, student engagement, and
+      talent development.
+  - src: /images/uploads/14.jpg
+    alt: Participants, organizers, and educational partners on stage at the Colors
+      of My Voice English-speaking competition.
+    caption: Colors of My Voice — an English public-speaking competition involving
+      AMA Da Nang, East Asia Institute of Management (Singapore), and Bangkok
+      University (Thailand).
+  - src: /images/uploads/1.jpg
+    alt: AMA Da Nang leadership team and guests at the opening ceremony of a new
+      branch.
+    caption: New AMA Da Nang branch opening, May 2019 — a milestone in
+      organizational growth and educational service expansion.
+  - src: /images/uploads/danang-tv.png
+    alt: Social media post featuring Amy Nguyen speaking at an AMA Da Nang award
+      ceremony.
+    caption: AMA Da Nang Award Ceremony — public speaking, student recognition, and
+      educational leadership.
+videoLinks:
+  - https://www.facebook.com/reel/390485861510511
 ---
 From June 2015 to September 2020, I served as Chief Executive Officer of AMA Da Nang Education Joint Stock Company, following my previous role as Deputy Director at AMA Da Nang English Center.
 
