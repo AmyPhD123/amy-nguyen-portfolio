@@ -17,7 +17,7 @@ tags:
 institution: College of Foreign Languages, The University of Danang
 program: Master of Arts (MA)
 fieldOfStudy: English Language (English Linguistics)
-startDate: "2006"
+startDate: September 2005
 endDate: July 2011
 academicStatus: completed
 location: Da Nang, Vietnam
@@ -36,4 +36,4 @@ thesis:
 ---
 My graduate studies in English Linguistics strengthened my foundation in linguistic theory, discourse analysis, and academic research.
 
-The master's thesis provided experience in systematic scholarly inquiry and the analysis of language in educational contexts. This academic foundation has continued to inform my professional work in education, teacher development, and my emerging research interests.
+My master's thesis involved the systematic coding and analysis of 720 discourse segments, drawing on speech act theory and felicity conditions. This research strengthened my skills in data classification, systematic analysis, and scholarly inquiry, providing a foundation for my subsequent professional work in education and my emerging interdisciplinary research interests.
