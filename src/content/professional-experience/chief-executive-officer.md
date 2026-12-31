@@ -20,7 +20,7 @@ tags:
   - Teacher Professional Development
   - Community Engagement
   - Educational Innovation
-image: /images/uploads/anh-vuong.jpg
+image: /images/uploads/ao-hoa-vuong.jpg
 organization: AMA Da Nang Education Joint Stock Company
 role: Chief Executive Officer
 location: Da Nang, Vietnam
