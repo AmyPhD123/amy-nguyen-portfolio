@@ -32,14 +32,13 @@ responsibilities:
     Film: Sacred Narratives in Cinema."
   - Assisted with examination proctoring and other academic support activities.
 contributions:
-  - Contributed to academic administrative workflows supporting faculty,
-    students, and institutional leadership.
-  - Supported institutional research activities and the organization of academic
-    information.
-  - Assisted academic leadership with academic documentation and operational
-    coordination.
-  - Contributed to student engagement activities, including the Reformed
-    University Student Association Fall Festival.
+  - Supported the Dean and Dr. Martin Owusu in academic administration,
+    institutional research, and academic documentation.
+  - Contributed to graduation audit processes and the review of academic records.
+  - Assisted with the organization of adjunct faculty information and academic
+    operational resources.
+  - Supported student engagement and multicultural campus activities, including
+    the Reformed University Student Association Fall Festival.
 achievements:
   - Gained practical experience in academic administration and institutional
     research within the U.S. higher education system.
@@ -52,7 +51,7 @@ videoLinks: []
 ---
 During the Fall 2026 semester, I served as an Academic Office Assistant at Reformed University in Lawrenceville, Georgia, while pursuing my Master of Business Administration.
 
-My responsibilities included academic administration, institutional research support, academic documentation, faculty information management, graduation audits, and instructional assistance. I also served as a Teaching Assistant for HUM250 — Faith & Film: Sacred Narratives in Cinema.
+My responsibilities included academic administration, institutional research support, academic documentation, faculty information management, graduation audits, and instructional assistance. I worked directly with academic leadership, including the Dean and Dr. Martin Owusu, and served as a Teaching Assistant for HUM250 — Faith & Film: Sacred Narratives in Cinema, a three-credit undergraduate course.
 
 This experience provided an opportunity to connect my previous educational leadership experience in Vietnam with the administrative and institutional practices of higher education in the United States.
 
