@@ -1,7 +1,12 @@
 ---
-title: AI-Enabled Institutional Governance & Organizational Capacity in Nonprofit Higher Education
+title: AI-Enabled Institutional Governance & Organizational Capacity in
+  Nonprofit Higher Education
 slug: ai-enabled-institutional-governance
-description: Prospective research inquiry into institutional governance, organizational capacity, and the responsible integration of artificial intelligence in nonprofit higher education. This emerging direction connects professional experience in educational leadership with systematic academic inquiry.
+description: Exploring how responsible artificial intelligence can support
+  institutional decision-making, organizational capacity, accountability, and
+  effectiveness in nonprofit higher education. This research direction connects
+  extensive experience in educational leadership with emerging scholarly inquiry
+  into institutional governance and technology-enabled innovation.
 status: published
 featured: true
 order: 1
