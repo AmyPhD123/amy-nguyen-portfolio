@@ -3,8 +3,7 @@ title: Graduate Studies in Social and Applied Economics
 slug: wright-state-graduate-studies
 description: Pursued graduate studies in Social and Applied Economics at Wright
   State University, developing interdisciplinary perspectives on economic
-  systems, public policy, and social institutions. The degree program was not
-  completed.
+  systems, public policy, and social institutions.
 status: published
 featured: false
 order: 2
@@ -34,4 +33,4 @@ My graduate coursework at Wright State University broadened my academic perspect
 
 This interdisciplinary experience contributed to my emerging interest in institutional governance, organizational capacity, and the relationship between public policy and educational outcomes.
 
-After completing two semesters of graduate coursework, I transferred to Reformed University to pursue a Master of Business Administration. No degree was awarded by Wright State University.
+After completing two semesters of graduate coursework at Wright State University, I transferred to Reformed University to pursue a Master of Business Administration. My studies at Wright State were non-degree-completing.
