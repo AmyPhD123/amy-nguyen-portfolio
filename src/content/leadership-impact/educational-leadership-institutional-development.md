@@ -86,6 +86,17 @@ gallery:
       behalf of AMA Da Nang, recognized as the best-performing center in the
       competition. April 6, 2019, Da Nang, Vietnam.
     src: /images/uploads/award.jpg
+  - alt: Amy Nguyen with educational contacts at Mercyhurst Preparatory School in
+      Pennsylvania, USA, in 2019.
+    caption: Institutional visit to Mercyhurst Preparatory School, Pennsylvania,
+      USA, 2019 — international educational engagement and professional
+      networking.
+    src: /images/uploads/img_e8997.jpg
+  - alt: Amy Nguyen meeting with educational contacts in a school library during her
+      2019 institutional visits to the United States.
+    caption: International educational engagement during institutional visits to
+      U.S. schools in 2019.
+    src: /images/uploads/img_e8898.jpg
 ---
 ## Leadership Philosophy
 
