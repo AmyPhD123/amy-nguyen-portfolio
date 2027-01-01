@@ -36,7 +36,7 @@ keywords:
   - Speech Act Theory
   - Academic Communication
   - Discourse Analysis
-pdfPath: /documents/nguyen_thi_tra_my_ma_thesis_writing_sample_2011.pdf
+pdfPath: /documents/master-thesis-excerpt_writing-sample-1_thi-tra-my-nguyen.pdf
 ---
 **Research Overview**
 
