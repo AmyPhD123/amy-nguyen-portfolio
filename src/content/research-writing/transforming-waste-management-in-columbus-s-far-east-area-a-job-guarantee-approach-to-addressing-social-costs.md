@@ -6,7 +6,7 @@ description: A policy analysis exploring a community-centered employment and
   waste management intervention informed by the Job Guarantee framework.
 status: published
 featured: true
-order: 3
+order: 2
 category: Policy Analysis
 tags:
   - Public Policy
@@ -42,45 +42,30 @@ keywords:
   - Public Service Employment
   - Environmental Sustainability
   - Institutional Collaboration
+pdfPath: /documents/policy-analysis_writing-sample-2_thi-tra-my-nguyen.pdf
 ---
 **Academic Context**
 
-
-
 Originally developed in 2025 as a graduate course paper at Wright State University.
-
-
 
 **Course:** EC 7250 — Introduction to Economic, Social and Ecological Systems
 
-
-
 **Instructor:** Dr. Zdravka Todorova
 
-
-
 **Evidence-aligned revision:** December 2026
-
-
 
 **Research and Policy Focus**
 
 The paper explores how a targeted public service employment initiative could address community sanitation needs while providing meaningful employment opportunities.
 
-
-
 **Analytical Approach**
 
 Ex-ante policy analysis informed by the Job Guarantee framework, integrating economic, ecological, social, and institutional considerations.
-
-
 
 **Scholarly Status**
 
 Unpublished graduate course paper, revised as an academic writing sample.
 
-
-
 **AI Disclosure**
 
-AI tools assisted with drafting, revision, and reference checking.
+AI tools were used to assist with outlining, text refinement, and reference checking.
