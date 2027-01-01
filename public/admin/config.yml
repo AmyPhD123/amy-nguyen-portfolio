@@ -989,9 +989,29 @@ collections:
             label: CV
             widget: object
             fields:
-              - { label: Document Title, name: documentTitle, widget: string, hint: 'Title shown for the CV download.' }
-              - { label: CV PDF, name: pdfPath, widget: file, required: false, media_folder: /public/documents, public_folder: /documents, hint: 'Upload only the approved public CV PDF to public/documents. Use a clear file name. Avoid very large files. Leave empty to hide the download.' }
-              - { label: Updated Date, name: updatedDate, widget: datetime, date_format: 'YYYY-MM-DD', picker_utc: true, required: false }
+              - { label: Document Title, name: documentTitle, widget: string, hint: 'Title shown on the Academic CV page and CV document heading.' }
+              - label: CV PDF
+                name: pdfPath
+                widget: file
+                required: false
+                media_folder: /public/documents
+                public_folder: /documents
+                hint: 'Upload or replace the approved Public Academic CV PDF. Use a clear file name. The website always uses the stable /documents/academic-cv.pdf address, so the original file name can be different. Upload ONLY the approved Public Academic CV. Never upload confidential application documents, private records, or unapproved drafts.'
+              - label: Last Updated
+                name: updatedDate
+                widget: datetime
+                date_format: 'YYYY-MM-DD'
+                picker_utc: true
+                required: false
+                hint: 'Date shown on the Academic CV page as Last Updated. Update this date when you upload a new CV.'
+              - label: Website Visibility
+                name: visibility
+                widget: select
+                default: visible
+                options:
+                  - { label: 'Visible (show View CV and CV pages on the website)', value: visible }
+                  - { label: 'Hidden (hide View CV and CV pages on the website)', value: hidden }
+                hint: 'Visible shows the View CV button and CV page only when a valid PDF exists. Hidden removes CV buttons and hides the CV page content. Hiding does NOT make previously uploaded public files private: uploaded PDFs remain public in public/documents and in repository history. Never upload confidential documents.'
 
   - name: contact
     label: Contact Information

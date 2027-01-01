@@ -13,6 +13,7 @@ interface Props {
   iconPosition?: 'left' | 'right';
   fullWidth?: boolean;
   download?: boolean;
+  newTab?: boolean;
   ariaLabel?: string;
   class?: string;
 }
@@ -25,6 +26,7 @@ const {
   iconPosition = 'right',
   fullWidth = false,
   download = false,
+  newTab = false,
   ariaLabel,
   class: className = '',
 } = Astro.props;
@@ -46,7 +48,7 @@ const classes = [base, variants[variant], fullWidth && 'w-full', className];
 
 const resolvedHref = href ? resolveHref(href) : undefined;
 const isExternal = resolvedHref ? /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(resolvedHref) : false;
-const opensNewTab = resolvedHref ? /^https?:\/\//i.test(resolvedHref) : false;
+const opensNewTab = resolvedHref ? newTab || /^https?:\/\//i.test(resolvedHref) : false;
 ---
 
 {

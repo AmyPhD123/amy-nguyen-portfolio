@@ -14,7 +14,6 @@ import {
   getSiteSettings,
   publicFileSizeLabel,
 } from '../lib/content';
-import { formatLongDate } from '../lib/academic';
 
 const profile = await getProfile();
 const settings = await getSiteSettings();
@@ -28,7 +27,13 @@ const identity =
   (profile?.roles?.length ? profile.roles.join(' · ') : 'Educator · Founder · Educational Leader · Aspiring Researcher');
 
 const fileName = cvDoc && cvSettings?.pdfPath ? cvSettings.pdfPath.split('/').pop() ?? 'CV.pdf' : '';
-const updatedLabel = cvDoc?.updatedDate ? formatLongDate(cvDoc.updatedDate) : '';
+const cvDateFormatter = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const updatedLabel = cvDoc?.updatedDate ? cvDateFormatter.format(cvDoc.updatedDate) : '';
 const fileSize = publicFileSizeLabel(cvSettings?.pdfPath);
 const documentTitle = cvDoc?.documentTitle ?? 'Academic CV';
 

@@ -102,6 +102,16 @@ Three states are different and stored in different places:
 - Invalid links (for example `http://` links, shortened non-YouTube links, Vimeo passwords, or other video sites) are rejected by the CMS. The Astro content schema uses the same rules at build time. The site links to the external video; it does not load or play the video automatically. Facebook video links show a **Watch on Facebook** button.
 - **Professional Experience video links:** the **Video Links** field in a Professional Experience entry shows links on the Experience page and on the AMA page when that entry is used for the AMA case study. For the public **Media > Videos** page, add the video in the **Videos** collection instead. Facebook video links show a **Watch on Facebook** button.
 
+## Academic CV
+
+- Use the existing **Academic CV** singleton in the CMS. Do not create a second CV collection.
+- Fields: **Document Title**, **CV PDF**, **Last Updated**, and **Website Visibility**.
+- **CV PDF:** upload or replace only the approved Public Academic CV PDF. Use a clear file name. The website always uses the stable public URL `https://amynguyen1983.github.io/amy-nguyen-portfolio/documents/academic-cv.pdf`, so a replacement PDF can have a different original file name. The original uploaded PDF stays in `public/documents/` and is not overwritten or deleted.
+- **Last Updated:** set this date when you upload a new CV. It appears on the CV page.
+- **Website Visibility:** choose **Visible** to show the CV page, CV navigation links, and the homepage **View CV** button. Choose **Hidden** to remove those links and hide the CV page content. The CV controls appear only when the setting is Visible and the selected file exists as a valid PDF.
+- Upload ONLY the approved Public Academic CV. Never upload confidential application documents, private records, or unapproved drafts.
+- **Hiding does not make previously uploaded public files private.** An uploaded PDF remains public at its original `/documents/<file-name>.pdf` address and in the public repository history. Hiding only removes the CV links from the current website build. Treat every uploaded file as permanently public.
+
 ## Save Draft and Publish
 
 - **Save Draft** saves your work to the CMS editorial workflow (a draft branch and pull request). The draft is not on the public website yet. Only entries with **Website Visibility** set to **Published** appear on the website after publishing.
