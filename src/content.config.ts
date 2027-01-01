@@ -611,6 +611,14 @@ const cvSettings = defineCollection({
     documentTitle: z.string().min(1),
     pdfPath: z.string().nullable().optional(),
     updatedDate: optionalNullableDate,
+    visibility: z.preprocess(
+      (value) => {
+        if (value === undefined || value === null || value === '') return 'visible';
+        if (typeof value === 'boolean') return value ? 'visible' : 'hidden';
+        return typeof value === 'string' ? value.trim().toLowerCase() : value;
+      },
+      z.enum(['visible', 'hidden']).default('visible'),
+    ),
   }),
 });
 

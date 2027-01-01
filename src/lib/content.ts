@@ -1,5 +1,5 @@
-import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { resolveHref, type ContentAvailability, type ContentKey } from './navigation';
 
@@ -165,6 +165,34 @@ export function publicFileExists(path: string | null | undefined): boolean {
   const clean = path.replace(/^\/+/, '');
   if (!clean) return false;
   return existsSync(join(process.cwd(), 'public', clean));
+}
+
+/** Absolute path inside public/, or null for empty or unsafe paths. */
+function publicFilePath(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const clean = path.replace(/^\/+/, '');
+  if (!clean || clean.includes('\0')) return null;
+  const publicRoot = resolve(process.cwd(), 'public');
+  const fullPath = resolve(publicRoot, clean);
+  if (fullPath === publicRoot || !fullPath.startsWith(`${publicRoot}${sep}`)) return null;
+  return fullPath;
+}
+
+/** True when the path is an existing PDF file in public/ with a PDF header. */
+export function publicFileIsPdf(path: string | null | undefined): boolean {
+  const fullPath = publicFilePath(path);
+  if (!fullPath || !/\.pdf$/i.test(fullPath)) return false;
+  try {
+    const fd = openSync(fullPath, 'r');
+    try {
+      const header = Buffer.alloc(5);
+      return readSync(fd, header, 0, 5, 0) === 5 && header.toString('ascii') === '%PDF-';
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -368,9 +396,12 @@ export function getSafeVideoLinks(links: readonly string[]): string[] {
    CV document
 ------------------------------------------------------------------ */
 
+/** Stable public address for the Academic CV PDF. */
+export const ACADEMIC_CV_PUBLIC_PATH = '/documents/academic-cv.pdf';
+
 /**
- * CV download link. Returns null when no PDF is configured
- * or the file is missing from public/.
+ * CV download link. Returns null when the CV is hidden, no PDF is configured,
+ * or the selected file is missing or is not a valid PDF in public/.
  */
 export async function getCvDocumentLink(): Promise<{
   href: string;
@@ -378,14 +409,25 @@ export async function getCvDocumentLink(): Promise<{
   updatedDate: Date | null;
 } | null> {
   const cv = await getCvSettings();
-  if (!cv?.pdfPath) return null;
-  const href = getOptionalDocument(cv.pdfPath);
-  if (!href) return null;
+  if (!cv || cv.visibility === 'hidden' || !publicFileIsPdf(cv.pdfPath)) return null;
   return {
-    href,
+    href: contentHref(ACADEMIC_CV_PUBLIC_PATH),
     documentTitle: cv.documentTitle,
     updatedDate: cv.updatedDate instanceof Date ? cv.updatedDate : null,
   };
+}
+
+/** Read the selected CV PDF for the build-time stable public alias. */
+export async function getCvPdfFile(): Promise<{ data: Buffer; sourcePath: string } | null> {
+  const cv = await getCvSettings();
+  if (!cv || cv.visibility === 'hidden' || !publicFileIsPdf(cv.pdfPath)) return null;
+  const fullPath = publicFilePath(cv.pdfPath);
+  if (!fullPath) return null;
+  try {
+    return { data: readFileSync(fullPath), sourcePath: cv.pdfPath as string };
+  } catch {
+    return null;
+  }
 }
 
 /* ------------------------------------------------------------------
