@@ -20,6 +20,19 @@ tags:
 image: /images/uploads/anh-vuong.jpg
 imageAlt: Professional portrait of Amy Nguyen, Founder and CEO of AMAZING
   Service and Education Company Limited.
+attachments:
+  - path: /documents/e04-amazing-award-001_2021-10-13_government_certificate_of_commendation_socioeconomic_contributions.jpg
+    title: Government Certificate of Merit – Socioeconomic Contributions (2021)
+    description: Awarded to AMAZING Service and Education Company Limited by the
+      Chairman of Thanh Khe District People's Committee on October 13, 2021, in
+      recognition of its contributions to local socioeconomic development.
+    publicAcknowledged: yes
+  - path: /documents/tbhg1657.png
+    title: Silver IDP IELTS Registration Partner (2022–2023)
+    description: Awarded to Amy Nguyen (Nguyen Thi Tra My) by IDP Education Vietnam
+      in December 2022, recognizing her as a Silver IDP IELTS Registration
+      Partner for the 2022–2023 period.
+    publicAcknowledged: yes
 organization: AMAZING Service and Education Company Limited
 role: Founder & CEO
 location: Da Nang, Vietnam
@@ -71,7 +84,37 @@ achievements:
     People's Committee in 2021, recognizing the company's contributions to local
     socioeconomic development.
 caseStudy: none
-gallery: []
+gallery:
+  - alt: Vietnamese summer camp participants taking part in a guided learning
+      session in a U.S. library.
+    caption: AMAZING USA Summer Camp 2024 — guided learning and educational
+      engagement in an American learning environment.
+    src: /images/uploads/library.jpg
+  - src: /images/uploads/at-school.jpg
+    alt: Vietnamese summer camp participants standing outside Greenville High
+      School.
+    caption: AMAZING USA Summer Camp 2024 — school visit and exposure to the
+      American secondary education system.
+  - src: /images/uploads/museum.jpg
+    alt: Summer camp participants posing in front of dinosaur skeletons at a natural
+      history museum.
+    caption: AMAZING USA Summer Camp 2024 — experiential learning through natural
+      history and scientific exploration.
+  - src: /images/uploads/sport.jpg
+    alt: Summer camp participants visiting Highmark SportsWorks at Carnegie Science
+      Center.
+    caption: AMAZING USA Summer Camp 2024 — science education and exploration at
+      Carnegie Science Center in Pittsburgh, Pennsylvania.
+  - src: /images/uploads/camp.jpg
+    alt: Summer camp participants wearing branded AMAZING Education Summer Camp USA
+      2024 T-shirts.
+    caption: AMAZING Education Summer Camp USA 2024 — an international educational
+      program organized by AMAZING.
+  - alt: Summer camp group on the National Mall with the United States Capitol in
+      the background.
+    caption: AMAZING USA Summer Camp 2024 — cultural and civic exploration in
+      Washington, D.C.
+    src: /images/uploads/dc.jpg
 videoLinks:
   - https://www.youtube.com/watch?v=h2TfyaWiVYM
 ---
